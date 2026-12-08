@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>教学工作台 · 作业待布置 Demo</title>
+<style>
+:root{font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#303133;background:#f7f7f8;--blue:#337ff0;--link:#2368cf;--border:#e4e8f1;--muted:#5e646d}
+*{box-sizing:border-box}
+body{margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:var(--link);text-decoration:none}
+a:hover,.link:hover{text-decoration:underline}
+.shell{display:grid;grid-template-columns:172px minmax(0,1fr);min-height:100vh}
+aside{background:#1e2b4e;color:#e8edf8}
+.brand{height:79px;display:flex;align-items:center;gap:7px;padding:0 9px;white-space:nowrap;color:white}
+.brand-mark{font-size:19px;font-family:Georgia,serif;border:2px solid #fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;letter-spacing:-1.5px;flex:none}
+.brand strong{font:700 12px Georgia,serif;display:block}
+.brand small{display:block;text-align:center;font-size:10px;letter-spacing:2.5px}
+aside nav a,aside nav span.nav-item{height:48px;display:flex;align-items:center;gap:9px;padding:0 11px;color:#c2cbe0;font-size:13px}
+aside nav a[aria-current="page"]{color:white;background:linear-gradient(100deg,#294dff,#368ff1);font-weight:600}
+.nav-icon{width:18px;flex:none;text-align:center;font-size:15px}
+.badge{border-radius:11px;padding:0 6px;background:#d74649;color:white;font-size:11px;line-height:18px;vertical-align:1px;display:inline-block}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-bottom:1px solid #e9eaee;height:48px;padding:0 19px}
+.top-title{font-size:17px;white-space:nowrap}
+.account{display:flex;gap:15px;align-items:center;font-size:13px;color:#505561}
+.locale{border-radius:20px;background:#eef2fc;padding:3px 8px 3px 3px;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px}
+.locale strong{background:#266dd6;color:white;border-radius:15px;padding:4px 10px;font-weight:500}
+main{padding:16px 20px 28px}
+h1,h2{font-size:15px;margin:0;font-weight:600}
+h1{margin:1px 0 17px}
+.panel{border:1px solid var(--border);background:#fff;border-radius:4px}
+.section-head{padding:15px 19px;border-bottom:1px solid var(--border)}
+.cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;padding:17px}
+.card{position:relative;min-height:113px;padding:13px 13px 12px;border-radius:6px;background:#fff;box-shadow:0 2px 6px #223e791f}
+.card h3{margin:0;font-size:14px}
+.card small{color:var(--muted);font-size:12px}
+.card .n{display:block;margin-top:12px;font-size:25px;line-height:1.2}
+.card .icon{position:absolute;right:12px;bottom:12px;height:29px;width:29px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--tint);color:var(--ink)}
+.homework-card{padding-bottom:10px}
+.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}
+.card-actions a{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.45;white-space:nowrap}
+.card-actions a+a{padding-left:9px;border-left:1px solid var(--border);color:#434953}
+.card-actions b{font-size:24px;line-height:1.25}
+.card-actions span{font-size:12px}
+.card-actions em{font-style:normal;font-size:11px;margin-left:3px}
+.calendar{margin-top:18px}
+.calendar h2{margin-bottom:12px}
+.calendar-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.control,.primary{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:4px 13px;border:1px solid #d5dae5;border-radius:4px;background:white;color:#454b55}
+button.control:hover{border-color:var(--blue);color:var(--link)}
+.primary{background:#226dd7;color:white;border-color:#226dd7}
+.primary:hover{background:#1d61c1}
+.legend{margin-left:12px;font-size:12px;color:#454b55;word-spacing:7px}
+.week{border:1px solid #e1e3e8;background:white;overflow:auto}
+.week-grid{display:grid;grid-template-columns:58px repeat(7,minmax(74px,1fr));min-width:600px}
+.week-grid>div{border-bottom:1px solid #e9eaf0;border-right:1px solid #e9eaf0;min-height:42px;padding:7px;font-size:12px}
+.week-grid .day{font-size:13px;font-weight:600}
+.week-grid .time{text-align:right;font-size:11px;color:#69717e}
+.week-grid .today{background:#f3f5fd}
+.schedule{margin-top:16px;padding:16px}
+.schedule .filters{justify-content:flex-start}
+.workspace{padding:0 18px 18px;min-height:380px}
+.tabs{display:flex;gap:25px;border-bottom:1px solid #dfe4ef;overflow:auto}
+.tabs a{display:flex;align-items:center;gap:5px;white-space:nowrap;padding:16px 0 11px;border-bottom:2px solid transparent;color:#303133;min-height:48px}
+.tabs a:hover{text-decoration:none;color:var(--link)}
+.tabs a[aria-current="page"]{color:var(--link);border-color:var(--blue);font-weight:600}
+.tabs .count{background:#e8f0ff;color:#245eae;border-radius:10px;font-size:11px;line-height:18px;padding:0 6px}
+.filters{display:flex;align-items:end;flex-wrap:wrap;justify-content:flex-end;gap:9px 12px;margin:16px 0}
+.filters label{display:flex;align-items:center;gap:7px;white-space:nowrap;color:#505661;font-size:13px}
+input,select{min-height:32px;padding:4px 9px;border:1px solid #d5dae5;border-radius:4px;background:#fff;color:#444c56;min-width:0}
+input::placeholder{color:#707987}
+.status{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.status button{min-height:32px;border:1px solid transparent;padding:4px 11px;background:white;border-radius:4px;color:#515965}
+.status button[aria-pressed="true"]{background:#eaf2ff;color:#245eae;border-color:#cfe0ff;font-weight:600}
+.pending-tools{display:flex;justify-content:flex-end;gap:10px 18px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.pending-tools .filters{margin:0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th,td{border:1px solid var(--border);padding:10px 12px;text-align:center}
+th{color:#25282e;font-weight:600;background:#fbfcfe;white-space:nowrap}
+td{height:46px}
+.pending-table{min-width:810px}
+.pending-table .left{text-align:left}
+.pending-table .times,.pending-table .action{white-space:nowrap}
+.sop-help{min-width:22px;min-height:22px;margin-left:4px;padding:0;border:1px solid #c5cfdf;border-radius:50%;background:#fff;color:#42618d;font-weight:600;anchor-name:--sop-help}
+.sop-tip{width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:white;color:#303133;box-shadow:0 8px 26px #17223833;font-size:13px}
+.sop-tip dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:9px 12px}
+.sop-tip dt{font-weight:600}
+.sop-tip dd{margin:0}
+@supports (position-anchor: --sop-help){.sop-tip{position-anchor:--sop-help;position-area:block-end span-inline-start;position-try-fallbacks:flip-block,flip-inline;margin:6px}}
+.history-table{min-width:970px}
+.muted{color:var(--muted)}
+.overdue{color:#ac5034}
+.empty{height:115px;color:var(--muted)}
+.link{padding:3px 0;background:none;border:0;color:var(--link);white-space:nowrap}
+.table-footer{font-size:12px;text-align:right;margin:12px 0 0;color:var(--muted)}
+dialog{margin:auto;padding:0;width:min(672px,calc(100% - 28px));border:none;border-radius:4px;box-shadow:0 10px 36px #17223844;color:#303133}
+dialog::backdrop{background:rgba(15,26,50,.42)}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;min-height:53px;border-bottom:1px solid #eee;padding:0 16px 0 18px}
+.dialog-head h2{font-size:16px}
+.close{font-size:25px;background:none;border:0;color:#68717d;width:34px;height:36px;line-height:1}
+.dialog-body{padding:26px 18px 28px;color:#60656d}
+.dialog-row{display:flex;align-items:baseline;gap:8px;margin:3px 0 16px}
+.dialog-row:last-of-type{margin-bottom:0}
+.dialog-row>span:first-child,.dialog-row label{flex:none}
+.dialog-row select{width:min(400px,100%);max-width:calc(100% - 45px);border-color:#3385ff}
+.paper-options{display:flex;gap:5px 0;flex-wrap:wrap;align-items:center}
+.paper-options button{padding:0 16px;border-left:1px solid #dbe0e9;line-height:1.15}
+.paper-options button:first-child{border-left:0;padding-left:12px}
+#paper-message{margin:13px 0 0 81px;font-size:12px}
+.detail-grid{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:10px 20px}
+.detail-grid dt{color:#535c66}
+.detail-grid dd{margin:0}
+@media(max-width:1250px){.cards{grid-template-columns:repeat(4,minmax(125px,1fr))}}
+@media(max-width:900px){.shell{grid-template-columns:130px minmax(0,1fr)}.brand{padding:0 6px;gap:5px}.brand-mark{width:28px;height:28px;font-size:17px}.brand strong{font-size:11px}.brand small{letter-spacing:1px}.cards{grid-template-columns:repeat(3,minmax(115px,1fr))}.workspace,main{padding-left:13px;padding-right:13px}.legend{display:none}}
+@media(max-width:600px){.shell{display:block}aside{display:flex;justify-content:space-between;align-items:center;padding:0 8px}.brand{height:45px}aside nav{display:flex}aside nav span.nav-item{display:none}aside nav a{height:45px;padding:0 8px;gap:4px}.top{padding:0 12px;height:43px}.top-title{font-size:15px}.account{gap:6px}.locale{display:none}main{padding:12px}.section-head{padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.card{min-height:92px;padding:9px}.card .icon{bottom:9px;right:9px;height:23px;width:23px}.card .n{font-size:20px}.tabs{gap:15px}.tabs a{font-size:13px}.workspace{padding:0 10px 14px}.filters{justify-content:flex-start}.dialog-row{flex-wrap:wrap}.dialog-row select{font-size:12px}.paper-options button{padding:0 8px}.paper-options button:first-child{padding-left:0}#paper-message{margin-left:0}}
+#students{display:flex;flex-wrap:wrap;gap:14px} #students label{display:flex;align-items:center;gap:4px} #students input{min-height:0}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">VA</span><div><strong>VISION ACADEMY</strong><small>唯寻国际教育</small></div></div>
+    <nav aria-label="主导航" id="main-nav"></nav>
+  </aside>
+  <div>
+    <header class="top">
+      <span class="top-title">↻　教学工作台</span>
+      <div class="account"><button type="button" class="link" id="review-prd-button" hidden>业务确认 PRD</button><span class="locale"><strong>中文</strong> English (UK)</span><span>示例老师</span></div>
+    </header>
+    <main id="home" tabindex="-1">
+      <h1>课堂</h1>
+      <section class="panel" aria-labelledby="todo-title">
+        <h2 class="section-head" id="todo-title">待办</h2>
+        <div class="cards">
+          <div class="card" style="--tint:#c1f6ee;--ink:#138b7f"><h3>授课反馈</h3><small>待提交反馈数</small><b class="n">113</b><span class="icon" aria-hidden="true">▤</span></div>
+          <div class="card homework-card"><h3>作业</h3><div class="card-actions">
+            <a href="#pending"><span>待布置</span><span><b id="home-count"></b><em>节</em></span></a>
+            <a href="#grading"><span>待批改</span><span><b>15</b><em>份</em></span></a>
+          </div></div>
+          <div class="card" style="--tint:#d9f6bb;--ink:#4b991e"><h3>模考</h3><small>待布置、待批改的模考数</small><b class="n">14</b><span class="icon" aria-hidden="true">✎</span></div>
+          <div class="card" style="--tint:#eedbff;--ink:#8b43cc"><h3>模考报告</h3><small>待提交、待沟通的报告数</small><b class="n">13</b><span class="icon" aria-hidden="true">▧</span></div>
+          <div class="card" style="--tint:#fbd4da;--ink:#c13e58"><h3>课程规划</h3><small>待提交课程规划数</small><b class="n">0</b><span class="icon" aria-hidden="true">▥</span></div>
+          <div class="card" style="--tint:#bff3eb;--ink:#148e89"><h3>待采分学员</h3><small>需要采分的学员</small><b class="n">1</b><span class="icon" aria-hidden="true">♧</span></div>
+          <div class="card" style="--tint:#fff3cb;--ink:#a96b19"><h3>本周考试学生</h3><small>本周需要考试的学生数</small><b class="n">0</b><span class="icon" aria-hidden="true">◫</span></div>
+        </div>
+      </section>
+      <section class="calendar" aria-labelledby="calendar-title">
+        <h2 id="calendar-title">课表</h2>
+        <div class="calendar-tools">
+          <button type="button" class="control" id="today">今天</button>
+          <button type="button" class="control" id="previous-week" aria-label="上一周">‹</button>
+          <button type="button" class="control" id="next-week" aria-label="下一周">›</button>
+          <span class="control" id="week-range"></span>
+          <span class="legend">□ 线上　<span style="color:#276acc">■</span> 线下　◩ OMO　<span style="color:#9250c8">■</span> 首课　<span style="color:#a56e0f">■</span> 金牌课程</span>
+        </div>
+        <div class="week"><div class="week-grid" id="calendar-grid"></div></div>
+      </section>
+      <section class="panel schedule" aria-label="课节查询">
+        <form class="filters" id="schedule-filter">
+          <label>学生 <input name="student" type="search" placeholder="请输入姓名或编号"></label>
+          <label>课程日期 <input name="date" type="date" value="2026-12-01"></label>
+          <label>班级 <input name="class" type="search" placeholder="请输入名称或编号"></label>
+          <button type="reset" class="control">重置</button><button class="primary">查询</button>
+        </form>
+        <div class="table-wrap"><table class="history-table"><thead><tr><th>序号</th><th>学生</th><th>日期</th><th>时间</th><th>班级名称</th><th>授课老师</th><th>上课地点</th><th>课程</th><th>授课模式</th></tr></thead><tbody><tr><td colspan="9" class="empty" id="schedule-empty" aria-live="polite">暂无数据</td></tr></tbody></table></div>
+      </section>
+    </main>
+    <main id="homework" tabindex="-1" hidden>
+      <h1>作业</h1>
+      <section class="panel workspace">
+        <nav class="tabs" aria-label="作业页面">
+          <a href="#homework">作业</a>
+          <a href="#training">备考训练</a>
+          <a href="#pending">待布置 <span class="count" id="tab-count"></span></a>
+          <a href="#grading">待批改 <span class="badge">15</span></a>
+        </nav>
+        <div id="pending-view" hidden>
+          <div class="pending-tools">
+            <form class="filters" id="pending-filter">
+              <label><span id="pending-status-label">状态</span><select name="status" aria-labelledby="pending-status-label">
+                <option value="pending">待布置</option>
+                <option value="assigned">已布置</option>
+                <option value="exempt">免布置</option>
+                <option value="all">全部</option>
+              </select></label>
+              <label><span id="pending-sop-label">SOP完成状态</span><select name="sop" aria-labelledby="pending-sop-label">
+                <option value="">全部状态</option>
+                <option value="normal">正常</option>
+                <option value="excluded">不计入</option>
+                <option value="open">—（未到截止时间）</option>
+              </select></label>
+              <label>班级 <input type="search" name="className" placeholder="请输入班级名称"></label>
+              <label>学生姓名 <input type="search" name="studentName" placeholder="请输入学生姓名"></label>
+              <label>上课日期 <input type="date" name="lessonDate"></label>
+              <button type="reset" class="control">重置</button>
+              <button class="primary">搜索</button>
+            </form>
+          </div>
+          <div class="table-wrap" role="region" aria-label="待布置课节表格" tabindex="0">
+            <table class="pending-table">
+              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>状态</th><th>SOP完成状态<button type="button" class="sop-help" popovertarget="sop-tip" aria-label="查看 SOP 完成状态规则">?</button></th><th class="left">原因</th><th>操作</th></tr></thead>
+              <tbody id="pending-rows"></tbody>
+            </table>
+          </div>
+          <div class="sop-tip" id="sop-tip" popover>
+            <dl>
+              <dt>正常</dt><dd>下课后 168 小时内，在系统内成功布置至少一份有效作业。仅上传系统外作业不算。</dd>
+              <dt>—</dt><dd>尚未超过截止时间，目前没有符合条件的作业。</dd>
+              <dt>不计入</dt><dd>超时未布置或超时后补布置的课节仍计入分母，分子记为 0。</dd>
+              <dt>空白</dt><dd>课节免布置，已从分母排除。</dd>
+            </dl>
+          </div>
+          <p class="table-footer" id="pending-total" aria-live="polite"></p>
+        </div>
+        <div id="history-view" hidden>
+          <form class="filters" id="history-filter">
+            <select name="field" aria-label="搜索字段"><option value="group">班级</option><option value="name">作业名称</option></select>
+            <input type="search" name="query" aria-label="搜索内容"><button class="primary">搜索</button>
+          </form>
+          <div class="table-wrap" role="region" aria-label="作业记录表格" tabindex="0"><table class="history-table">
+            <thead><tr><th>作业名称</th><th>试卷名称</th><th>班级</th><th>课程名称</th><th>题量</th><th>交卷情况</th><th>发布时间</th><th>截止时间</th><th>备注</th><th>操作</th></tr></thead>
+            <tbody id="history-rows"></tbody>
+          </table></div>
+          <p class="table-footer" id="history-total" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<dialog id="assignment" aria-labelledby="assignment-title">
+  <div class="dialog-head"><h2 id="assignment-title">添加作业</h2><button type="button" class="close" aria-label="关闭" autofocus>×</button></div>
+  <div class="dialog-body">
+    <div class="dialog-row"><span>班级名称:</span><span id="assignment-group"></span></div>
+    <div class="dialog-row"><span>课次:</span><span id="assignment-lesson"></span></div>
+    <div class="dialog-row" id="student-row" hidden><span id="student-label">选择学生（必选）:</span><div id="students" role="group" aria-labelledby="student-label"></div></div>
+    <div class="dialog-row"><span>作业名称:</span><span id="assignment-name"></span></div>
+    <div class="dialog-row"><span>选择试卷:</span>
+      <div class="paper-options">
+        <button type="button" class="link">个人试卷库</button><button type="button" class="link">去组卷</button><button type="button" class="link">上传作业</button><button type="button" class="link">布置整卷</button>
+      </div>
+    </div>
+    <p id="paper-message" class="muted" role="status" hidden>此处仅演示课次预填。</p>
+  </div>
+</dialog>
+<dialog id="review-prd" aria-labelledby="review-prd-title">
+  <div class="dialog-head"><h2 id="review-prd-title">业务确认 PRD</h2><button type="button" class="close" aria-label="关闭" autofocus>×</button></div>
+  <div class="dialog-body">
+    <dl class="detail-grid">
+      <dt>查询范围</dt><dd>查询当前登录老师的授课课节。</dd>
+      <dt>展示时机</dt><dd>课节到达下课时间后，才可在列表中查到。</dd>
+      <dt>默认排序</dt><dd>按课节下课时间倒序排列，最近下课的课节排在前面。</dd>
+    </dl>
+  </div>
+</dialog>
+<dialog id="history-detail" aria-labelledby="detail-title">
+  <div class="dialog-head"><h2 id="detail-title">作业详情</h2><button type="button" class="close" aria-label="关闭" autofocus>×</button></div>
+  <div class="dialog-body"><dl class="detail-grid" id="detail-fields"></dl></div>
+</dialog>
+<script>
+const now = Date.parse('2026-12-01T13:26:00+08:00');
+const hour = 3600000;
+const deadlineHours = 168;
+const teacher = '示例老师';
+const dateTime = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+const formatTime = value => dateTime.format(value);
+const courses = {
+  writing: { student: '许晴', group: '高端牛剑-高阶笔试-TARA-the writing task-1v1', name: '高阶笔试-TARA-the writing task-线上' },
+  computing: { student: '顾言', group: '英联邦学科-ALEVEL-计算机-1v1明星', name: 'ALEVEL-计算机-AQA-线上' },
+  accounting: { students: ['林悦','陈宇','徐晨'], group: 'ALEVEL-会计-EDX-周末班', name: 'ALEVEL-会计-EDX-线下' },
+  english: { student: '赵然', group: '英联邦语培-ESL-1v1', name: 'ESL-听力-线下' },
+  mathematics: { students: ['周扬','王宁','李可'], group: 'ALEVEL-数学-CAIE-强化班', name: 'ALEVEL-数学-CAIE-线上' }
+};
+function lesson(id, course, session, date, start, end, extra = {}) {
+  return {
+    id: 'LS-' + id, ...courses[course], session, teacher,
+    start: Date.parse(date + 'T' + start + ':00+08:00'),
+    end: Date.parse(date + 'T' + end + ':00+08:00'),
+    ...extra
+  };
+}
+const lessons = [
+  lesson('112401', 'writing', '第一节', '2026-11-24', '10:30', '14:30'),
+  lesson('112508', 'computing', '第二节', '2026-11-25', '15:00', '17:00'),
+  lesson('112605', 'accounting', '第三节', '2026-11-26', '18:00', '20:00', { externalUpload: true }),
+  lesson('112701', 'english', '第一节', '2026-11-27', '14:00', '16:00', { mockExam: 'deferred' }),
+  lesson('112903', 'mathematics', '第六节', '2026-11-29', '10:00', '12:00', { mockExam: 'upload' }),
+  lesson('113005', 'computing', '第三节', '2026-11-30', '18:30', '20:30'),
+  lesson('112002', 'accounting', '第一节', '2026-11-20', '16:30', '18:30'),
+  lesson('112303', 'english', '第二节', '2026-11-23', '09:00', '10:30'),
+  lesson('112304', 'english', '第三节', '2026-11-23', '15:00', '16:30', { assignedAt: '2026-12-01T09:00:00+08:00' }),
+  lesson('112609', 'computing', '第二节', '2026-11-26', '18:30', '20:30', { assignedAt: '2026-11-26T20:31:56+08:00' }),
+  lesson('112807', 'writing', '第二节', '2026-11-28', '09:00', '11:00', { mockExam: 'assigned' }),
+  lesson('112811', 'writing', '第三节', '2026-11-28', '14:00', '16:00', { mockExam: 'deleted', wasMockExempt: true }),
+  lesson('112813', 'mathematics', '第五节', '2026-11-28', '16:00', '18:00', { feedbackDeleted: true, feedbackReason: '特殊课程' }),
+  lesson('113009', 'accounting', '第四节', '2026-11-30', '14:00', '16:00', { feedbackDeleted: true, feedbackReason: '缺勤' }),
+  lesson('120104', 'computing', '第四节', '2026-12-01', '15:00', '17:00'),
+  lesson('113018', 'english', '第四节', '2026-11-30', '15:00', '17:00', { teacher: '其他老师' })
+];
+function deadline(item) {
+  return item.end + deadlineHours * hour;
+}
+function lessonStatus(item, assignedTime) {
+  if (item.feedbackDeleted && ['特殊课程', '缺勤'].includes(item.feedbackReason)) {
+    return { filter: 'exempt', label: '免布置', reason: '授课反馈已删除，原因为' + item.feedbackReason };
+  }
+  if (item.wasMockExempt) {
+    return { filter: 'exempt', label: '免布置', reason: '原模考已删除，保留原免布置状态' };
+  }
+  if (assignedTime !== null) {
+    const timing = assignedTime > deadline(item) ? '超时补布置' : '系统内已布置';
+    return { filter: 'assigned', label: '已布置', reason: timing };
+  }
+  if (item.mockExam === 'assigned') {
+    return { filter: 'exempt', label: '免布置', reason: '已安排模考' };
+  }
+  const overdue = now > deadline(item);
+  return {
+    filter: 'pending',
+    label: '待布置',
+    reason: item.externalUpload ? '仅有系统外上传作业' : overdue ? '截止时仍未布置作业' : '尚未布置作业'
+  };
+}
+function sopStatus(item, status, assignmentTimes) {
+  if (status.filter === 'exempt') return 'exempt';
+  if (assignmentTimes.some(time => time >= item.end && time <= deadline(item))) return 'normal';
+  return now <= deadline(item) ? 'open' : 'excluded';
+}
+const sopLabels = { normal: '正常', excluded: '不计入', open: '—', exempt: '' };
+const homeworkRecords = [
+  { ...lessons[9], paper: '的点点滴滴测试', size: 12, submissions: '0/1' },
+  { ...courses.accounting, session: '第一节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-29T10:14:45+08:00', grading: true },
+  { ...courses.accounting, session: '第二节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-28T17:28:59+08:00', grading: true },
+  { ...courses.writing, session: '第一节', paper: '9701_w25_qp_11', size: 40, submissions: '0/1', assignedAt: '2026-10-16T15:18:53+08:00' },
+  { ...courses.accounting, session: '第四节', paper: 'CH-U1-2026-May/June', size: 7, submissions: '1/1', assignedAt: '2026-10-13T18:55:40+08:00', grading: true },
+  { ...courses.computing, session: '第一节', paper: '9701_m26_qp_52', size: 2, submissions: '1/1', assignedAt: '2026-10-02T20:21:57+08:00' },
+  { ...courses.english, session: '第一节', paper: '测试 00', size: 1, submissions: '0/1', assignedAt: '2026-09-18T14:21:23+08:00' }
+];
+const byId = id => document.getElementById(id);
+const pendingForm = byId('pending-filter');
+const historyForm = byId('history-filter');
+const assignment = byId('assignment');
+const defaultPendingFilters = { status: 'pending', sop: '', className: '', studentName: '', lessonDate: '' };
+let pendingFilters = defaultPendingFilters;
+let view = 'home';
+let weekOffset = 0;
+const finishedLessons = lessons.filter(item => item.teacher === teacher && item.end <= now)
+  .map(item => {
+    // assignedAt represents an existing published system assignment. External uploads are separate.
+    const assignmentTimes = [item.assignedAt, ...(item.additionalAssignmentTimes || [])]
+      .map(time => Date.parse(time)).filter(time => time <= now);
+    const assignedTime = assignmentTimes.length ? Math.min(...assignmentTimes) : null;
+    const status = lessonStatus(item, assignedTime);
+    return { item, status, assignedTime, sop: sopStatus(item, status, assignmentTimes) };
+  });
+const pendingCount = finishedLessons.filter(({ status }) => status.filter === 'pending').length;
+byId('home-count').textContent = pendingCount;
+byId('tab-count').textContent = pendingCount;
+
+const mainLinks = [
+  ['课堂','▣','home'], ['班级','▤'], ['学员','♙'], ['作业','▧','homework','15'],
+  ['模考','▣',null,'27'], ['反馈','☑'], ['个人试卷库','▤'], ['师训','♧'],
+  ['学伴卡','▣'], ['试听课','♬'], ['学生前测','▣'], ['论文竞赛','▤'],
+  ['雅培测评','▧'], ['错题集','□'], ['学情查询','▥'], ['管理','⚙'], ['客诉管理','♧']
+];
+byId('main-nav').innerHTML = mainLinks.map(([name, icon, target, count]) => {
+  const tag = target ? 'a' : 'span';
+  const attrs = target ? 'href="#' + target + '"' : 'class="nav-item"';
+  return '<' + tag + ' ' + attrs + '><span class="nav-icon" aria-hidden="true">' + icon +
+    '</span>' + name + (count ? '<span class="badge">' + count + '</span>' : '') + '</' + tag + '>';
+}).join('');
+
+function renderWeek() {
+  const monday = Date.parse('2026-11-30T00:00:00+08:00') + weekOffset * 7 * 24 * hour;
+  byId('week-range').textContent = formatTime(monday).slice(0,10) + ' ~ ' + formatTime(monday + 6 * 24 * hour).slice(0,10);
+  const days = ['一', '二', '三', '四', '五', '六', '日'];
+  let cells = '<div></div>';
+  days.forEach((day, index) => {
+    const date = formatTime(monday + index * 24 * hour).slice(8,10);
+    cells += '<div class="day ' + (weekOffset === 0 && index === 1 ? 'today' : '') + '">' + Number(date) + ' 星期' + day + '</div>';
+  });
+  for (let time = 11; time <= 21; time++) {
+    cells += '<div class="time">' + time + ':00</div>';
+    days.forEach((_, index) => {
+      cells += '<div class="' + (weekOffset === 0 && index === 1 ? 'today' : '') + '"></div>';
+    });
+  }
+  byId('calendar-grid').innerHTML = cells;
+}
+byId('previous-week').addEventListener('click', () => { weekOffset--; renderWeek(); });
+byId('next-week').addEventListener('click', () => { weekOffset++; renderWeek(); });
+byId('today').addEventListener('click', () => { weekOffset = 0; renderWeek(); });
+byId('schedule-filter').addEventListener('submit', event => {
+  event.preventDefault();
+  byId('schedule-empty').textContent = '未找到符合条件的课节';
+});
+byId('schedule-filter').addEventListener('reset', () => {
+  byId('schedule-empty').textContent = '暂无数据';
+});
+function assignmentName(item) {
+  return item.session + ' ' + item.name + '-1';
+}
+function renderPending() {
+  const group = pendingFilters.className.trim().toLowerCase();
+  const studentName = pendingFilters.studentName.trim().toLowerCase();
+  const date = pendingFilters.lessonDate;
+  const selectedStatus = pendingFilters.status;
+  const rows = finishedLessons.filter(({ item, status, sop }) =>
+    (selectedStatus === 'all' || status.filter === selectedStatus) &&
+    (!pendingFilters.sop || sop === pendingFilters.sop) &&
+    item.group.toLowerCase().includes(group) &&
+    (!studentName || (item.students || [item.student || '']).some(name => name.toLowerCase().includes(studentName))) &&
+    (!date || formatTime(item.start).slice(0, 10) === date)
+  ).sort((first, second) => second.item.end - first.item.end);
+  byId('pending-rows').innerHTML = rows.map(({ item, status, assignedTime, sop }) => `
+    <tr>
+      <td class="left">${item.group}</td><td class="left">${item.name}</td><td>${item.students?.join('、') || item.student || '—'}</td>
+      <td class="times">${formatTime(item.start)}</td>
+      <td class="times">${formatTime(deadline(item))}</td>
+      <td class="times">${assignedTime === null ? '—' : formatTime(assignedTime)}</td>
+      <td>${status.label}</td>
+      <td class="${sop === 'excluded' ? 'overdue' : ''}">${sopLabels[sop]}</td>
+      <td class="left">${status.reason}</td>
+      <td class="action">${status.filter !== 'assigned'
+        ? `<button type="button" class="link" data-assign="${item.id}" aria-label="去布置 ${item.id}">去布置</button>`
+        : '—'}</td>
+    </tr>`
+  ).join('') || '<tr><td colspan="10" class="empty">没有符合筛选条件的课节</td></tr>';
+  byId('pending-total').textContent = '共 ' + rows.length + ' 节';
+}
+pendingForm.addEventListener('submit', event => {
+  event.preventDefault();
+  pendingFilters = Object.fromEntries(new FormData(pendingForm));
+  renderPending();
+});
+pendingForm.addEventListener('reset', () => {
+  pendingFilters = defaultPendingFilters;
+  renderPending();
+});
+byId('pending-rows').addEventListener('click', event => {
+  const button = event.target.closest('[data-assign]');
+  if (!button) return;
+  const item = lessons.find(row => row.id === button.dataset.assign);
+  byId('assignment-group').textContent = item.group;
+  byId('assignment-lesson').textContent = item.session + '（' + formatTime(item.start) + '－' + formatTime(item.end) + '）';
+  byId('student-row').hidden = !item.students;
+  byId('students').replaceChildren(...(item.students || []).map(name => {
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    label.append(checkbox, name);
+    return label;
+  }));
+  byId('assignment-name').textContent = assignmentName(item);
+  byId('paper-message').hidden = true;
+  assignment.showModal();
+});
+byId('students').addEventListener('change', () => { byId('paper-message').hidden = true; });
+assignment.querySelector('.paper-options').addEventListener('click', event => {
+  if (!event.target.closest('button')) return;
+  const missing = !byId('student-row').hidden && !byId('students').querySelector(':checked');
+  byId('paper-message').textContent = missing ? '请至少选择一名学生。' : '此处仅演示布置入口。';
+  byId('paper-message').hidden = false;
+  if (missing) byId('students').querySelector('input').focus();
+});
+byId('review-prd-button').addEventListener('click', () => byId('review-prd').showModal());
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+}
+function renderHistory() {
+  const filter = new FormData(historyForm);
+  const query = filter.get('query').trim().toLowerCase();
+  const rows = homeworkRecords.map((item, index) => ({ item, index })).filter(({item}) => {
+    if (view === 'training' || (view === 'grading' && !item.grading)) return false;
+    const text = filter.get('field') === 'group' ? item.group : assignmentName(item);
+    return text.toLowerCase().includes(query);
+  });
+  byId('history-rows').innerHTML = rows.map(({item, index}) => `
+    <tr><td>${assignmentName(item)}</td><td>${item.paper}</td><td>${item.group}</td><td>${item.name}</td>
+    <td>${item.size}</td><td>${item.submissions}</td><td>${formatTime(Date.parse(item.assignedAt))}</td>
+    <td class="muted">暂未设置</td><td>--</td><td><button type="button" class="link" data-detail="${index}">查看</button></td></tr>`
+  ).join('') || '<tr><td colspan="10" class="empty">暂无数据</td></tr>';
+  byId('history-total').textContent = '共 ' + rows.length + ' 条';
+}
+historyForm.addEventListener('submit', event => {
+  event.preventDefault();
+  renderHistory();
+});
+byId('history-rows').addEventListener('click', event => {
+  const button = event.target.closest('[data-detail]');
+  if (!button) return;
+  const item = homeworkRecords[Number(button.dataset.detail)];
+  byId('detail-fields').innerHTML = [
+    ['作业名称', assignmentName(item)], ['试卷名称', item.paper], ['班级', item.group], ['交卷情况', item.submissions]
+  ].map(([label,value]) => '<dt>' + label + '</dt><dd>' + value + '</dd>').join('');
+  byId('history-detail').showModal();
+});
+function renderRoute(focus = false) {
+  const route = location.hash.slice(1);
+  const previous = view;
+  view = ['homework', 'training', 'pending', 'grading'].includes(route) ? route : 'home';
+  byId('home').hidden = view !== 'home';
+  byId('homework').hidden = view === 'home';
+  byId('review-prd-button').hidden = view !== 'pending';
+  byId('pending-view').hidden = view !== 'pending';
+  byId('history-view').hidden = view === 'pending';
+  for (const link of document.querySelectorAll('nav a')) {
+    const selected = link.closest('#main-nav')
+      ? link.hash === (view === 'home' ? '#home' : '#homework')
+      : link.hash === '#' + view;
+    if (selected) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  if (view === 'pending') {
+    pendingForm.reset();
+  } else if (view !== 'home') {
+    if (view !== previous) historyForm.reset();
+    renderHistory();
+  }
+  if (focus) {
+    const current = view === 'home' ? byId('home') : byId('homework');
+    current.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  document.title = (view === 'home' ? '教学工作台' : '作业') + ' · 作业待布置 Demo';
+}
+window.addEventListener('hashchange', () => renderRoute(true));
+renderWeek();
+renderRoute();
+</script>
+</body>
+</html>

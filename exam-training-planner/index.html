@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>备考训练 · 教学工作台 Demo</title>
+<style>
+:root{font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#232d3b;background:#f5f7fa;--blue:#246bea;--line:#e0e6ee;--muted:#58677a;--nav:#182643;--soft:#edf4ff}
+*{box-sizing:border-box} body{margin:0} button,input,select{font:inherit} button{cursor:pointer} button:disabled{cursor:default;opacity:.48}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button{border:1px solid #cfd8e5;background:#fff;color:#303d4f;border-radius:5px;min-height:34px;padding:6px 12px;white-space:nowrap}button:hover:not(:disabled){border-color:var(--blue);color:#1758c7}
+.primary,.primary:hover:not(:disabled){background:var(--blue);border-color:var(--blue);color:white}.link{background:none;border-color:transparent;color:#1758c7;padding-inline:5px}.quiet{color:var(--muted)}
+input:not([type=checkbox]),select{background:#fff;border:1px solid #ccd6e4;border-radius:5px;color:inherit;min-height:36px;padding:6px 9px;min-width:0}input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;margin:0;flex-shrink:0}
+h1,h2,h3,p{margin:0}h1,h2{font-size:17px}h3{font-size:14px} [hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:158px minmax(0,1fr);min-height:100dvh}.sidebar{background:var(--nav);color:#aebbd0}.brand{height:65px;display:flex;align-items:center;gap:9px;padding:0 14px;color:white;font-weight:650}.brand i{font-style:normal;display:grid;place-items:center;border:1px solid #8ba0c0;border-radius:50%;height:27px;width:27px;color:#d7e5fb}.nav{padding-block:6px}.nav div{padding:12px 16px;display:flex;align-items:center;gap:12px}.nav .active{background:#254679;box-shadow:inset 3px 0 #6da5ff;color:white}.nav-symbol{width:16px;text-align:center}
+.top{height:54px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 23px}.top strong{font-weight:650}.top span{font-size:12px;color:var(--muted)}
+.main{margin:auto;max-width:1680px;padding:25px 26px}.page-heading{margin-bottom:14px}.surface{background:white;border:1px solid var(--line);border-radius:7px}.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);padding:0 19px}.tabs span{padding:12px 0;color:var(--muted)}.tabs .active{color:#1758c7;box-shadow:inset 0 -2px var(--blue);font-weight:650}
+.list-tools{padding:16px 18px;display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap}.list-tools label{display:grid;gap:4px}.list-tools select{min-width:168px}.table-scroll{overflow:auto}.table-scroll table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th,td{padding:10px 15px;border-bottom:1px solid var(--line)}th{font-size:13px;font-weight:600;background:#f6f8fb;color:#455269}td.empty{text-align:center;padding:42px 15px;color:var(--muted)}.list-foot{padding:12px 16px;text-align:right;color:var(--muted);font-size:12px}.status{color:#315a86;background:#edf4fc;border-radius:3px;padding:2px 6px;font-size:12px}
+.panel{position:fixed;inset:0 0 0 158px;background:white;z-index:2;display:flex;flex-direction:column}.panel-head,.panel-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)}.panel-head>div,.panel-footer>div{display:flex;align-items:center;gap:10px}.panel-head p,.panel-footer p{font-size:12px;color:var(--muted)}.panel-footer{border-top:1px solid var(--line);border-bottom:0}.panel-content{min-height:0;flex:1;overflow:auto;padding:18px 22px}.split{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);gap:20px;align-items:start}
+.paper-area{min-width:0}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.section-title h3{font-size:15px}.student-line{margin-bottom:14px;color:var(--muted)}.student-line strong{color:#26364a;margin-left:7px}.paper-list{display:grid;gap:8px}.paper{border:1px solid var(--line);border-radius:5px;overflow:hidden}.paper-top{background:#edf4fd;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:4px}.paper-top strong{font-size:13px;overflow-wrap:anywhere}.paper-body{padding:8px 10px;display:grid;gap:7px}.paper-load-warning{margin:0}.paper-body>label{display:grid;gap:4px;font-size:12px;color:#455269}.paper-body input[type=datetime-local]{width:100%;font-size:13px}.paper-top button{font-size:12px;min-height:26px;padding-block:2px}.paper:focus-within{border-color:#81aefa}
+.calendar-area{min-width:0;position:sticky;top:0;border-left:4px solid #a3bdf2;padding-left:16px}
+.calendar-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:8px 0 18px;font-size:13px;color:#5f6368}
+.calendar-tools label,.calendar-dates{display:inline-flex;align-items:center;gap:7px}.calendar-dates{flex-wrap:wrap}
+.calendar-tools select,.calendar-tools input,.calendar-tools button{min-height:30px;font-size:13px;padding:4px 8px}.calendar-tools select{min-width:150px}
+.calendar-scroll{overflow:auto;max-height:65dvh}.calendar{width:100%;min-width:630px;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:13px}
+.calendar th,.calendar td{border:1px solid #e2e2e2;padding:0}.calendar thead th{padding:12px 0;background:#f6f7f9;color:#2d3034;position:sticky;top:0;z-index:1}
+.calendar .calendar-date{background:#aaa;color:#fff;font-weight:400;padding:7px 2px;font-variant-numeric:tabular-nums}.calendar .calendar-tasks td{vertical-align:top;text-align:left;padding:4px 5px 8px}
+.calendar-task{display:grid;gap:2px;background:#eaf0fa;color:#30343b;padding:5px;margin-bottom:4px;overflow-wrap:anywhere}
+.calendar-task-status{color:#a65a00}.calendar-task-status.pending{color:#245aa4}
+.note,.error{padding:9px 11px;border-radius:5px;font-size:13px}.note{background:#edf4ff;color:#274f87;margin-bottom:12px}.note.warn,.error{background:#fff5e7;color:#784507}.error:empty{display:none}.success{padding:10px 14px;border-bottom:1px solid #cae8d6;background:#edf9f0;color:#215e3b}
+.capacity-note{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.capacity-tip button{width:24px;min-height:24px;padding:0;border-radius:50%;color:inherit;background:#fff;font-size:12px}
+.capacity-tooltip{display:none;position:absolute;z-index:3;right:0;bottom:100%;width:min(380px,100%);padding:12px 14px;border-radius:6px;background:#26364a;color:#fff;box-shadow:0 4px 14px #11274a35;line-height:1.55}
+.capacity-tooltip ul{margin:4px 0 0;padding-left:18px}
+.capacity-tip:hover .capacity-tooltip,.capacity-tip:focus-within .capacity-tooltip{display:block}
+dialog{padding:0;border:1px solid var(--line);border-radius:8px;color:inherit;width:min(550px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 12px 44px #11274a35}dialog.wide{width:min(660px,calc(100vw - 24px))}dialog::backdrop{background:rgba(13,28,55,.46)}
+.dialog-head,.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px 17px;background:white}.dialog-head{border-bottom:1px solid var(--line)}.dialog-foot{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}.dialog-body{padding:16px 17px;display:grid;gap:12px}.field{display:grid;gap:5px;min-width:0}.field>span,.field legend{font-weight:600}.req{color:#a62827}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.option-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.option{display:flex;align-items:center;gap:5px;border:1px solid var(--line);padding:6px 8px;border-radius:4px;cursor:pointer}.option:has(:checked){background:var(--soft);border-color:#a7c7fa;color:#174f9d}
+fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{font-size:12px;color:var(--muted)}.no-data{color:var(--muted);padding:15px;text-align:center}
+@media(max-width:1000px){.shell{grid-template-columns:114px minmax(0,1fr)}.panel{left:114px}.brand,.nav div{padding-inline:10px}.main{padding-inline:16px}.split{grid-template-columns:minmax(260px,39%) minmax(0,1fr);gap:12px}.calendar-area{padding-left:11px}}
+@media(max-width:760px){.shell{display:block}.sidebar{display:none}.top{padding-inline:14px}.main{padding:15px 10px}.panel{left:0}.panel-head,.panel-footer{padding:8px 10px}.panel-head p{display:none}.panel-content{padding:12px 10px}.split{display:flex;flex-direction:column;gap:16px}.paper-area,.calendar-area{width:100%}.calendar-area{position:static;border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.calendar-scroll{max-height:none}.panel-footer p{max-width:45%}}
+
+.picker{width:min(1080px,calc(100vw - 24px))}
+.picker #pickerContent{display:grid;gap:14px}.picker-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.picker-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.picker-filters summary{min-height:36px;padding:6px 9px;border:1px solid #ccd6e4;border-radius:5px;cursor:pointer}
+.parts-filter{position:relative;min-width:0}.parts-choices{position:absolute;z-index:3;top:100%;left:0;min-width:min(170px,100%);background:#fff;border:1px solid var(--line);border-radius:5px;box-shadow:0 6px 18px #172b4720;padding:6px;max-height:170px;overflow:auto}
+.parts-choices label{display:flex;align-items:center;gap:6px;padding:5px;white-space:nowrap;cursor:pointer}.parts-choices p{padding:5px;color:var(--muted)}
+.picker-filter-action{display:flex;align-items:end}
+.picker-results{max-height:36dvh;overflow:auto;border:1px solid var(--line);border-radius:5px}
+.picker-results table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}.picker-results th,.picker-results td{padding:7px 10px}.picker-results th{position:sticky;top:0;z-index:1}.picker-results tbody tr:last-child td{border-bottom:0}
+.picker-results tr.selected td{background:#f0f6ff}.picker-results td:first-child label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.picker.replace .picker-filters{grid-template-columns:minmax(0,420px)}.picker.replace .picker-filters>:not(:first-child){display:none}.filter-unavailable{min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:5px;background:#f5f7fa;color:var(--muted)}
+.paper-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:760px){.picker-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.picker-results{max-height:30dvh}.picker .dialog-head,.picker .dialog-body,.picker .dialog-foot{padding-inline:12px}}
+.manual-page{padding:0 20px 24px}
+.manual-breadcrumb,.manual-heading,.manual-toolbar,.manual-pages{display:flex;align-items:center;gap:10px}
+.manual-breadcrumb{min-height:58px}.manual-breadcrumb h1{border-left:1px solid var(--line);padding-left:12px}
+.manual-heading{min-height:56px;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 20px}
+.manual-card .picker-filters{padding:20px 0 17px;border-bottom:1px solid var(--line);gap:17px 22px}
+.manual-card .picker-filters .field{grid-template-columns:68px minmax(0,1fr);align-items:center;gap:6px}
+.manual-card .picker-filters .field>span{font-weight:400;color:#48566a}
+.manual-card .picker-filter-action{justify-content:flex-end;gap:10px;align-items:center}
+#manualPickerBody{padding:0 20px}.manual-toolbar{justify-content:flex-end;padding:16px 0}.manual-toolbar p{margin-right:auto}
+.basket-button{display:flex;align-items:center;gap:6px}.basket-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5}
+.manual-card .picker-results{max-height:none;border-radius:0}
+.manual-card .picker-results th,.manual-card .picker-results td{position:static;text-align:center;padding:7px 8px;border-right:1px solid var(--line)}
+.manual-card .picker-results th{background:#fcfdff;color:#273247}.manual-card .picker-results tr:nth-child(even){background:#f7f8fa}
+.manual-card .picker-results th:last-child,.manual-card .picker-results td:last-child{position:sticky;right:0;border-right:0;background:#fff;box-shadow:-3px 0 8px #18264309}
+.manual-card .stick-actions{display:flex;justify-content:center;gap:4px}.manual-pages{justify-content:flex-end;flex-wrap:wrap;padding:16px 20px 20px}
+.manual-pages button{min-width:36px}.page-current{background:var(--blue);color:white;min-width:33px;padding:6px 8px;text-align:center;border-radius:4px}
+
+.basket-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+@media(max-width:1150px){.manual-card .picker-filters .field{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.manual-page{padding:0 10px 15px}.manual-breadcrumb{min-height:46px}.manual-heading{padding-inline:10px}#manualPickerBody{padding-inline:10px}.manual-card .picker-filters{gap:8px;padding-block:10px}.manual-toolbar{gap:5px;padding-block:10px;flex-wrap:wrap}.manual-card .stick-actions button{font-size:12px;padding-inline:3px}.manual-pages{padding:10px}}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="sidebar" aria-label="工作台模块">
+    <div class="brand"><i aria-hidden="true">教</i>教学工作台</div>
+    <div class="nav">
+      <div><span class="nav-symbol">▤</span> 课堂</div><div><span class="nav-symbol">▦</span> 班级</div><div><span class="nav-symbol">♙</span> 学员</div>
+      <div class="active" aria-current="page"><span class="nav-symbol">▣</span> 作业</div><div><span class="nav-symbol">▧</span> 模考</div><div><span class="nav-symbol">▱</span> 反馈</div><div><span class="nav-symbol">▥</span> 个人试卷库</div>
+    </div>
+  </aside>
+  <div>
+    <header class="top"><strong>教学工作台</strong><span>交互 Demo · 模拟数据</span></header>
+    <main class="main" id="trainingList">
+      <h1 class="page-heading">作业</h1>
+      <section class="surface" aria-label="备考训练">
+        <div class="tabs"><span>作业</span><span class="active">备考训练</span><span>待批改</span></div>
+        <div id="success" role="status" class="success" hidden></div>
+        <div class="list-tools">
+          <label>学生<select id="listFilter"><option value="">全部学生</option></select></label>
+          <button class="primary" id="start">新增备考训练</button>
+        </div>
+        <div class="table-scroll"><table><thead><tr><th>学生</th><th>试卷名称</th><th>答题截止时间</th><th>交卷情况</th><th>批改状态</th></tr></thead><tbody id="publishedList"></tbody></table></div>
+        <div class="list-foot" id="recordCount"></div>
+      </section>
+    </main>
+    <main class="manual-page" id="manualPage" hidden aria-labelledby="manualTitle">
+      <div class="manual-breadcrumb"><button id="manualBack" class="link">‹ 返回</button><h1 id="manualTitle" tabindex="-1">布置整卷</h1></div>
+      <section class="surface manual-card" aria-label="试卷库">
+        <header class="manual-heading"><h2>布置整卷</h2><button class="link" id="studentRecords"></button></header>
+        <div id="manualPickerBody"></div>
+        <nav class="manual-pages" aria-label="试卷分页">
+          <button id="previousPage" aria-label="上一页">‹</button><span id="currentPage" class="page-current" aria-current="page"></span><button id="nextPage" aria-label="下一页">›</button>
+          <select id="pageSize" aria-label="每页条数"><option value="10">10 条/页</option><option value="20">20 条/页</option></select><span id="matchCount" class="quiet"></span>
+        </nav>
+      </section>
+    </main>
+  </div>
+</div>
+<main class="panel" id="publish" hidden aria-labelledby="publishTitle">
+  <header class="panel-head">
+    <div><button class="link" id="return" aria-label="返回备考训练">← 返回</button><h2 id="publishTitle" tabindex="-1">时间规划</h2></div>
+    <p>备考训练 / 发布试卷</p>
+  </header>
+  <div class="panel-content">
+    <div id="planNotice" role="status" class="note" hidden></div>
+    <div class="split">
+      <section class="paper-area" aria-labelledby="paperTitle">
+        <div class="section-title"><h3 id="paperTitle"></h3><div class="paper-tools"><button class="link" id="editPicks">调整选卷</button><button class="primary" id="batch">自动分配时间</button></div></div>
+        <div class="student-line">学生<strong id="publishStudent"></strong></div>
+        <div class="paper-list" id="paperList"></div>
+      </section>
+      <section class="calendar-area" aria-label="刷题计划日程">
+        <div class="calendar-tools">
+          <label>学生 <select id="calendarStudent"></select></label>
+          <div class="calendar-dates" role="group" aria-label="刷题计划日程">
+            <span>刷题计划日程</span>
+            <input id="calendarStart" type="date" aria-label="日程开始日期" required>
+            <span>至</span>
+            <input id="calendarEnd" type="date" aria-label="日程结束日期" required>
+          </div>
+          <button class="primary" id="exportCalendar">导出Excel</button>
+        </div>
+        <div class="calendar-scroll" tabindex="0" aria-label="截止日期日历"><table class="calendar" id="calendar" aria-label="刷题日程周历"></table></div>
+      </section>
+    </div>
+  </div>
+  <footer class="panel-footer"><p id="publishCount" role="status"></p><div><button id="cancelPublish">取消</button><button id="review" class="primary">确认发布</button></div></footer>
+</main>
+<dialog id="studentDialog" aria-labelledby="studentTitle">
+  <header class="dialog-head"><h2 id="studentTitle">新增备考训练</h2><button class="link" data-close aria-label="关闭">✕</button></header>
+  <div class="dialog-body"><label class="field"><span>选择学生 <b class="req">*</b></span><select id="student" autofocus><option value="">请选择学生</option></select></label></div>
+  <footer class="dialog-foot"><button class="primary" id="openManual" disabled>布置整卷</button></footer>
+</dialog>
+<dialog class="wide" id="configDialog" aria-labelledby="configTitle">
+  <form id="configForm">
+    <header class="dialog-head"><h2 id="configTitle"></h2><button type="button" class="link" data-close aria-label="关闭">✕</button></header>
+    <div class="dialog-body">
+      <p id="configSelection" class="helper"></p>
+      <div class="row">
+        <label class="field"><span>训练开始</span><input id="rangeStart" type="date" required></label>
+        <label class="field"><span>训练结束</span><input id="rangeEnd" type="date" required></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>每周目标套数</span><select id="quota"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <label class="field"><span>统一截止时刻</span><input id="cutoff" type="time" required value="21:00"></label>
+      </div>
+      <div class="row"><label class="field"><span>每日刷题套数上限</span><input id="dailyLimit" type="number" min="1" step="1" required></label>
+        <label class="field"><span>试卷年份顺序</span><select id="yearOrder"><option value="newest">倒序（从新到旧）</option><option value="oldest">正序（从旧到新）</option></select></label>
+      </div>
+      <fieldset class="field"><legend>可做题的星期</legend><div class="option-row" id="weekdays"></div></fieldset>
+      <div id="configCapacity" class="note capacity-note" hidden>
+        <p id="configCapacityText" role="status"></p>
+        <div class="capacity-tip">
+          <button type="button" aria-label="查看试卷分配规则" aria-describedby="capacityTooltip">?</button>
+          <div class="capacity-tooltip" id="capacityTooltip" role="tooltip">
+            <strong>试卷怎么排</strong>
+            <ul>
+              <li>按所选年份顺序排卷，同一年份随机。排在前面的卷先分配到较早的截止时间。</li>
+              <li>从最早一周开始，只排在训练范围内勾选的星期。今天的统一截止时间已到，就从后续日期排。</li>
+              <li>每周尽量把试卷分散到不同天，只排 1 套时用这周最早的可用日。可用日都分到 1 套后，才会在同一天加排，且受每日上限和每周目标限制。</li>
+              <li>每套卷使用当天的统一截止时刻。排不进去的卷留待老师调整。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div id="configError" class="error" role="alert"></div>
+    </div>
+    <footer class="dialog-foot"><button type="button" id="configBack">返回</button><button type="button" id="configManual" hidden>手动填写时间</button><button class="primary" id="applyConfig">应用排期</button></footer>
+  </form>
+</dialog>
+<dialog class="picker replace" id="pickerDialog" aria-labelledby="pickerTitle">
+  <header class="dialog-head"><div class="picker-heading"><h2 id="pickerTitle">更换试卷</h2><span class="helper" id="pickerStudent"></span></div><button class="link" data-close aria-label="关闭">✕</button></header>
+  <div class="dialog-body" id="modalPickerBody">
+  <div id="pickerContent">
+    <div class="picker-filters">
+      <label class="field"><span>试卷名称</span><input id="query" type="search" placeholder="搜索名称或试卷代码"></label>
+      <label class="field"><span>科目</span><select id="pickSubject"></select></label>
+      <label class="field"><span>课程项</span><select id="pickCourse"></select></label>
+      <label class="field"><span>考试局</span><select id="pickBoard"></select></label>
+      <div class="field" id="paperFilter"><span id="partLabel">Paper</span><details class="parts-filter" id="partFilter"><summary aria-labelledby="partLabel partSummary" id="partSummary">全部</summary><div class="parts-choices" id="pickParts"></div></details><span class="filter-unavailable" id="noParts" hidden>不适用</span></div>
+      <label class="field"><span>试卷类型</span><select id="pickType"></select></label>
+      <div class="field"><span id="yearLabel">试卷年份</span><details class="parts-filter" id="yearFilter"><summary aria-labelledby="yearLabel yearSummary" id="yearSummary">全部</summary><div class="parts-choices" id="pickYears"></div></details></div>
+      <div class="picker-filter-action"><button id="resetFilters">重置</button><button class="primary" id="searchPapers" hidden>查询</button></div>
+    </div>
+    <div class="manual-toolbar" id="manualTools" hidden>
+      <p id="manualStatus" class="helper" role="status"></p>
+      <button id="addAllPapers" title="加入当前查询结果，包含其他分页">全部加入试卷篮</button>
+      <button id="basket" class="basket-button"><svg class="basket-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16l-2 8H4L2 8Zm3 0 3-5m7 5-3-5M3 11h14M8 11v5m4-5v5"/></svg><span id="basketLabel"></span></button>
+      <button id="manualContinue" class="primary">发布试卷</button>
+    </div>
+    <div class="picker-results" tabindex="0" aria-label="试卷查询结果">
+      <table><thead><tr id="pickerColumns"></tr></thead><tbody id="pickerList"></tbody></table>
+    </div>
+  </div>
+  </div>
+  <footer class="dialog-foot"><button data-close>返回</button><button id="usePapers" class="primary">确认换卷</button></footer>
+</dialog>
+<dialog id="basketDialog" aria-labelledby="basketTitle">
+  <header class="dialog-head"><h2 id="basketTitle">试卷篮</h2><button class="link" data-close aria-label="关闭">✕</button></header>
+  <div class="dialog-body" id="basketList"></div>
+  <footer class="dialog-foot"><button data-close>继续选卷</button><button id="basketContinue" class="primary">发布试卷</button></footer>
+</dialog>
+<dialog id="historyConfirm" aria-labelledby="historyTitle" style="width:min(850px,94vw)">
+  <header class="dialog-head"><h2 id="historyTitle">布置记录</h2><button class="link" data-close aria-label="关闭">✕</button></header>
+  <div class="dialog-body"><p id="historySummary"></p><div class="table-scroll" style="max-height:42vh"><table><thead><tr><th id="historyChoice"><label class="option"><input type="checkbox" id="selectAllHistory">全选</label></th><th>试卷名称</th><th id="historyTime">布置时间</th><th>提交状态</th><th>批改状态</th><th>得分</th><th>等第</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+  <footer class="dialog-foot"><button data-close>取消</button><button class="primary" id="includeHistory"></button></footer>
+</dialog>
+<dialog id="paperInfo" aria-labelledby="infoTitle">
+  <header class="dialog-head"><h2 id="infoTitle"></h2><button class="link" data-close aria-label="关闭">✕</button></header>
+  <div class="dialog-body" id="infoBody"></div>
+  <footer class="dialog-foot"><button data-close>关闭</button></footer>
+</dialog>
+<dialog id="reviewDialog" aria-labelledby="reviewTitle">
+  <header class="dialog-head"><h2 id="reviewTitle">确认发布备考训练</h2><button class="link" data-close aria-label="关闭">✕</button></header>
+  <div class="dialog-body">
+    <p id="reviewSummary"></p>
+    <div id="reviewLoadWarning" class="note warn" hidden>
+      <p><strong>以下日期的刷题安排超过 3 套</strong></p>
+      <ul id="reviewLoadDates" style="margin:6px 0 0;padding-left:20px"></ul>
+    </div>
+    <p class="helper">本次为模拟发布，结果会显示在当前页面的备考训练列表。</p>
+  </div>
+  <footer class="dialog-foot"><button data-close>返回调整</button><button class="primary" id="commit">模拟发布</button></footer>
+</dialog>
+<dialog id="discardDialog" aria-labelledby="discardTitle">
+  <header class="dialog-head"><h2 id="discardTitle">退出时间规划？</h2></header>
+  <div class="dialog-body"><p>当前试卷和截止时间尚未发布，退出后会清空这次编辑。</p></div>
+  <footer class="dialog-foot"><button data-close>继续编辑</button><button id="discard">退出</button></footer>
+</dialog>
+<script>
+'use strict';
+const by = id => document.getElementById(id);
+const students = [
+  {id:'S10241',name:'陈雨桐',history:['9709_s25_qp_12']},
+  {id:'S10268',name:'林子墨',history:['9709_w25_qp_52','9709_s25_qp_12','9709_s24_qp_12']},
+  {id:'S10305',name:'周昕然',history:['9702_s25_qp_22']}
+];
+const subjects = [
+  {id:'9709',subject:'数学',course:'A-Level',board:'CAIE',parts:[['P1','纯数学 1','12'],['P3','纯数学 3','32'],['P4','力学 1','42'],['P5','概率统计 1','52']]},
+  {id:'9702',subject:'物理',course:'A-Level',board:'CAIE',parts:[['P1','选择题','12'],['P2','结构题','22'],['P4','进阶理论','42']]},
+  {id:'9701',subject:'化学',course:'A-Level',board:'CAIE',parts:[['P1','选择题','12'],['P2','结构题','22'],['P4','进阶理论','42']]},
+  {id:'WPH',subject:'物理',course:'IAL',board:'Edexcel',parts:[['Unit 1','力学与材料','WPH11'],['Unit 2','波与电学','WPH12'],['Unit 4','进阶物理','WPH14']]}
+];
+const sessions = [[25,'s','夏季'],[25,'w','秋季'],[24,'s','夏季'],[24,'w','秋季'],[23,'s','夏季'],[23,'w','秋季']];
+const papers = subjects.flatMap(subject => sessions.flatMap(([year,season,label]) => subject.parts.map(([part,name,component]) => {
+  const id=subject.board==='CAIE' ? subject.id+'_'+season+year+'_qp_'+component : component+'_'+season+year;
+  return {id,title:id,subject:subject.subject,course:subject.course,board:subject.board,part,name,year:'20'+year,series:label,type:'真题'};
+})));
+papers.push(
+  {id:'us-chem-123',title:'123',subject:'化学',course:'美国',board:'美国大学理事会',part:'',name:'化学课前测试',year:'2021',series:'',type:'课前测试'},
+  {id:'us-chem-1',title:'1',subject:'化学',course:'美国',board:'美国大学理事会',part:'',name:'化学课前测试',year:'2020',series:'',type:'课前测试'}
+);
+const inventory = new Map(papers.map(paper => [paper.id,paper]));
+const weekdayNames = ['一','二','三','四','五','六','日'];
+const defaults = () => ({start:today,end:dateAdd(weekStart(today),20),quota:2,dailyLimit:1,yearOrder:'newest',cutoff:'21:00',days:[1,3,5]});
+const today = dateString(new Date());
+const state = {published:[],draft:[],settings:null,notice:null,pickerMode:'manual',picked:new Set(),matches:[],page:1};
+function dateString(date){
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function localDate(date){return new Date(date+'T12:00:00');}
+function dateAdd(date,offset){
+  const next=localDate(date);
+  next.setDate(next.getDate()+offset);
+  return dateString(next);
+}
+function weekday(date){return localDate(date).getDay();}
+function weekStart(date){return dateAdd(date,-((weekday(date)+6)%7));}
+function clockNow(){
+  const date=new Date();
+  return dateString(date)+'T'+String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+}
+function student(){return students.find(entry => entry.id===by('student').value);}
+function rowFor(paper,due=''){return {paper,due};}
+function showDialog(id){by(id).showModal();}
+function closeDialog(id){by(id).close();}
+function button(text, action, className=''){
+  const element=document.createElement('button');
+  element.type='button';
+  element.textContent=text;
+  element.className=className;
+  element.addEventListener('click',action);
+  return element;
+}
+function option(value,label){return new Option(label,value);}
+function studentTraining(){
+  const learner=student();
+  return state.published.filter(result=>result.student.id===learner.id);
+}
+function assignmentHistory(){
+  const prior=student().history.map(id=>({id,time:'2026-03-03 18:45',submit:'补交',grading:'未批改',score:'—',grade:'—'}));
+  return prior.concat(studentTraining().map(row=>({
+    id:row.paper.id,time:row.assignedAt,submit:'待交卷',grading:'待批改',score:'—',grade:'—'
+  })));
+}
+function listRecords(){
+  const selected=by('listFilter').value;
+  const records=state.published.filter(result => !selected || result.student.id===selected);
+  by('publishedList').innerHTML=records.length ? records.slice().reverse().map(result => '<tr><td>'+result.student.name+'</td><td>'+result.paper.title+'</td><td>'+result.due.replace('T',' ')+'</td><td><span class="status">待交卷</span></td><td>待批改</td></tr>').join('') : '<tr><td colspan="5" class="empty">暂无备考训练记录</td></tr>';
+  by('recordCount').textContent='共 '+records.length+' 条';
+}
+for(const entry of students){
+  by('student').append(option(entry.id,entry.name+'（'+entry.id+'）'));
+  by('listFilter').append(option(entry.id,entry.name));
+}
+listRecords();
+by('listFilter').addEventListener('change',listRecords);
+by('start').addEventListener('click',()=>{
+  by('student').value='';
+  updateStudentActions();
+  showDialog('studentDialog');
+});
+function updateStudentActions(){
+  by('openManual').disabled=!student();
+}
+by('student').addEventListener('change',updateStudentActions);
+document.querySelectorAll('[data-close]').forEach(control => control.addEventListener('click',()=>control.closest('dialog').close()));
+by('openManual').addEventListener('click',()=>openPicker('manual'));
+by('editPicks').addEventListener('click',()=>openPicker('manual',null,true));
+function checkbox(value,label,checked){
+  const wrap=document.createElement('label');
+  wrap.className='option';
+  const input=document.createElement('input');
+  input.type='checkbox';
+  input.value=value;
+  input.checked=checked;
+  wrap.append(input,document.createTextNode(label));
+  return wrap;
+}
+function checked(id){return Array.from(by(id).querySelectorAll('input:checked'),input=>input.value);}
+function openConfig(fromPicker=false){
+  state.configFromPicker=fromPicker;
+  by('configDialog').returnValue='';
+  by('configBack').textContent=fromPicker?'返回选卷':'返回';
+  by('configManual').hidden=!fromPicker;
+  by('configSelection').textContent=student().name+' · 已选 '+state.draft.length+' 套试卷';
+  const settings=state.settings || defaults();
+  by('configTitle').textContent='自动分配时间';
+  by('rangeStart').min=today;
+  by('rangeEnd').min=today;
+  by('rangeStart').max=by('rangeEnd').max=dateAdd(today,365);
+  by('rangeStart').value=settings.start;
+  by('rangeEnd').value=settings.end;
+  by('quota').value=String(settings.quota);
+  by('dailyLimit').value=String(settings.dailyLimit);
+  by('yearOrder').value=settings.yearOrder;
+  by('cutoff').value=settings.cutoff;
+  by('weekdays').replaceChildren(...weekdayNames.map((name,index)=>checkbox(String((index+1)%7),'周'+name,settings.days.includes((index+1)%7))));
+  renderConfigCapacity();
+  showDialog('configDialog');
+}
+by('configBack').addEventListener('click',()=>closeDialog('configDialog'));
+by('configManual').addEventListener('click',()=>by('configDialog').close('manual'));
+by('configDialog').addEventListener('close',()=>{
+  const result=by('configDialog').returnValue;
+  if(state.configFromPicker && !result) openPicker('manual',null,true);
+  else if(state.configFromPicker) by('publishTitle').focus();
+  else by('batch').focus();
+});
+function readConfig(){
+  return {
+    start:by('rangeStart').value,end:by('rangeEnd').value,quota:Number(by('quota').value),
+    dailyLimit:Number(by('dailyLimit').value),yearOrder:by('yearOrder').value,cutoff:by('cutoff').value,days:checked('weekdays').map(Number)
+  };
+}
+function orderForTraining(rows,yearOrder){
+  const direction=yearOrder==='oldest'?1:-1;
+  return rows.map(row=>({row,tieBreaker:Math.random()}))
+    .sort((first,second)=>direction*((Number(first.row.paper.year)||0)-(Number(second.row.paper.year)||0))
+      || first.tieBreaker-second.tieBreaker)
+    .map(entry=>entry.row);
+}
+function schedulingSlots(settings,paperCount){
+  const weeks=new Map();
+  const now=clockNow();
+  for(let date=settings.start;date<=settings.end;date=dateAdd(date,1)){
+    if(!settings.days.includes(weekday(date)) || date+'T'+settings.cutoff<=now) continue;
+    const week=weekStart(date);
+    if(!weeks.has(week)) weeks.set(week,[]);
+    weeks.get(week).push({date,capacity:settings.dailyLimit});
+  }
+  const slots=[];
+  let remaining=paperCount;
+  for(const dates of weeks.values()){
+    let quota=Math.min(remaining,settings.quota);
+    const weekSlots=[];
+    // Spread the first deadline across available days before adding another to a day.
+    let available=dates;
+    while(quota>0 && available.length){
+      const count=Math.min(quota,available.length);
+      for(let i=0;i<count;i++){
+        const index=count===1?0:Math.round(i*(available.length-1)/(count-1));
+        const day=available[index];
+        weekSlots.push(day.date+'T'+settings.cutoff);
+        day.capacity--;
+      }
+      quota-=count;
+      available=available.filter(day=>day.capacity>0);
+    }
+    slots.push(...weekSlots.sort());
+    remaining-=weekSlots.length;
+  }
+  return slots;
+}
+function configProblem(settings){
+  if(settings.start>settings.end) return '训练结束日期应在开始日期当天或之后。';
+  if(!settings.days.length) return '至少选择一天可做题的星期。';
+  return '';
+}
+function renderConfigCapacity(){
+  const settings=readConfig();
+  const preview=by('configCapacity');
+  const valid=by('configForm').checkValidity();
+  const problem=valid?configProblem(settings):'';
+  by('configError').textContent=problem;
+  preview.hidden=!valid || Boolean(problem);
+  if(preview.hidden) return;
+  const selected=state.draft.length;
+  const scheduled=schedulingSlots(settings,selected).length;
+  const remaining=selected-scheduled;
+  by('configCapacityText').textContent='已选 '+selected+' 套，可排 '+scheduled+' 套'+(remaining?'，还有 '+remaining+' 套待排。':'。');
+  preview.classList.toggle('warn',remaining>0);
+}
+by('configForm').addEventListener('input',renderConfigCapacity);
+by('configForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const error=by('configError');
+  const settings=readConfig();
+  const problem=configProblem(settings);
+  if(problem){error.textContent=problem;return;}
+  const slots=schedulingSlots(settings,state.draft.length);
+  const scheduled=slots.length;
+  if(!scheduled){error.textContent='这段时间没有可排的日期。请调整训练周期或可做题日。';return;}
+  const result=orderForTraining(state.draft,settings.yearOrder)
+    .map((row,index)=>({...row,due:slots[index]||''}));
+  state.settings=settings;
+  state.calendarRange=null;
+  state.draft=result;
+  state.notice=scheduled<result.length
+    ? {text:'已排 '+scheduled+' / '+result.length+' 套。请调整训练日期、每周目标或每日上限，或逐套补齐截止时间。',warning:true}
+    : {text:'已安排 '+scheduled+' 套试卷的截止时间。'};
+  renderPublish();
+  by('configDialog').close('applied');
+});
+const filterFields={subject:'pickSubject',course:'pickCourse',board:'pickBoard',type:'pickType'};
+function setFilterOptions(id,values){
+  const select=by(id);
+  const current=select.value;
+  const options=[...new Set(values)];
+  select.replaceChildren(option('','全部'),...options.map(value=>option(value,value)));
+  if(options.includes(current)) select.value=current;
+}
+function resetPickerFilters(){
+  by('query').value='';
+  for(const id of Object.values(filterFields)) by(id).value='';
+  setFilterOptions('pickType',papers.map(paper=>paper.type));
+  by('pickType').value='真题';
+  by('pickYears').replaceChildren();
+  by('yearFilter').open=false;
+  by('pickParts').replaceChildren();
+  by('partFilter').open=false;
+}
+function updateFilters(){
+  const savedParts=checked('pickParts');
+  const savedYears=checked('pickYears');
+  setFilterOptions('pickSubject',papers.map(paper=>paper.subject));
+  const bySubject=papers.filter(paper=>!by('pickSubject').value || paper.subject===by('pickSubject').value);
+  setFilterOptions('pickCourse',bySubject.map(paper=>paper.course));
+  const byCourse=bySubject.filter(paper=>!by('pickCourse').value || paper.course===by('pickCourse').value);
+  setFilterOptions('pickBoard',byCourse.map(paper=>paper.board));
+  const byBoard=byCourse.filter(paper=>!by('pickBoard').value || paper.board===by('pickBoard').value);
+  const years=[...new Set(byBoard.map(paper=>paper.year))].sort().reverse();
+  by('pickYears').replaceChildren(...years.map(year=>checkbox(year,year,savedYears.includes(year))));
+  const options=[...new Set(byBoard.map(paper=>paper.part).filter(Boolean))];
+  by('pickParts').replaceChildren(...options.map(part=>checkbox(part,part,savedParts.includes(part))));
+  by('partFilter').hidden=!options.length;
+  by('noParts').hidden=Boolean(options.length);
+  if(!options.length) by('partFilter').open=false;
+}
+function setManualVisible(visible){
+  by('trainingList').hidden=visible;
+  by('manualPage').hidden=!visible;
+}
+function readPickerCriteria(){
+  return {
+    search:by('query').value.trim().toLowerCase(),
+    parts:checked('pickParts'),
+    years:checked('pickYears'),
+    filters:Object.fromEntries(Object.entries(filterFields).map(([key,id])=>[key,by(id).value]))
+  };
+}
+function openPicker(mode,index,editing=false){
+  state.pickerMode=mode;
+  state.replaceIndex=index;
+  state.pickerFromReview=editing;
+  state.picked=editing?new Set(state.draft.map(row=>row.paper.id)):new Set();
+  if(mode==='manual' && !editing) closeDialog('studentDialog');
+  by('pickerStudent').textContent=student().name;
+  if(mode==='replace'){
+    state.previousQuery=by('query').value;
+    by('query').value='';
+  }else if(editing){
+    by('yearFilter').open=false;
+    by('partFilter').open=false;
+  }else{
+    resetPickerFilters();
+    updateFilters();
+  }
+  state.page=1;
+  state.criteria=readPickerCriteria();
+  const manual=mode==='manual';
+  by('manualTools').hidden=!manual;
+  by('searchPapers').hidden=!manual;
+  if(manual){
+    by('manualPickerBody').append(by('pickerContent'));
+    by('publish').hidden=true;
+    by('shell').inert=false;
+    by('studentRecords').textContent='查看'+student().name+'学习数据';
+    setManualVisible(true);
+    renderPicker();
+    by('manualTitle').focus();
+  }else{
+    by('modalPickerBody').append(by('pickerContent'));
+    renderPicker();
+    showDialog('pickerDialog');
+  }
+}
+by('manualBack').addEventListener('click',()=>{
+  setManualVisible(false);
+  if(state.pickerFromReview){
+    showPublish();
+    by('editPicks').focus();
+  }else{
+    showDialog('studentDialog');
+  }
+});
+by('pickerDialog').addEventListener('close',()=>{
+  by('query').value=state.previousQuery;
+});
+function findMatches(){
+  const {search,parts,years,filters}=state.pickerMode==='manual'?state.criteria:readPickerCriteria();
+  const replacing=state.pickerMode==='replace';
+  const replaced=state.draft[state.replaceIndex]?.paper;
+  const taken=new Set(state.draft.map(row=>row.paper.id));
+  const previouslyAssigned=replacing?new Set(assignmentHistory().map(record=>record.id)):null;
+  return papers.filter(paper=>{
+    if(search && !(paper.title+' '+paper.id+' '+paper.name).toLowerCase().includes(search)) return false;
+    if(replacing) return !previouslyAssigned.has(paper.id) && !taken.has(paper.id) && ['subject','board','course','part'].every(key=>paper[key]===replaced[key]);
+    return Object.entries(filters).every(([key,value])=>!value || paper[key]===value)
+      && (!parts.length || parts.includes(paper.part))
+      && (!years.length || years.includes(paper.year));
+  });
+}
+function paperInfo(paper,history=false){
+  const learner=student();
+  const records=state.published.filter(row=>row.student.id===learner.id && (!paper || row.paper.id===paper.id));
+  const lines=records.map(row=>row.paper.title+' · 截止 '+row.due.replace('T',' '));
+  if(!paper || history){
+    for(const id of learner.history.filter(id=>!paper || id===paper.id)) lines.push((inventory.get(id)?.title || id)+' · 历史训练');
+  }
+  if(paper && !history){
+    lines.push([paper.subject,paper.course,paper.board,paper.year,paper.part,paper.type].filter(Boolean).join(' · '));
+  }
+  by('infoTitle').textContent=paper?(history?paper.title+' · 布置记录':paper.title):learner.name+' · 学习数据';
+  by('infoBody').replaceChildren(...(lines.length?lines:['暂无该学生的布置记录']).map(line=>{
+    const content=document.createElement('p');
+    content.textContent=line;
+    return content;
+  }));
+  showDialog('paperInfo');
+}
+function togglePaper(id){
+  if(!state.picked.delete(id)) state.picked.add(id);
+  renderPickerRows();
+  renderPickAction();
+}
+function renderPickerRows(){
+  const manual=state.pickerMode==='manual';
+  const list=by('pickerList');
+  list.replaceChildren();
+  const size=Number(by('pageSize').value);
+  const pageCount=Math.max(1,Math.ceil(state.matches.length/size));
+  state.page=Math.min(state.page,pageCount);
+  const visible=manual?state.matches.slice((state.page-1)*size,state.page*size):state.matches;
+  const labels=['试卷名称','科目','课程项','考试局','年份','考试季','Paper',...(manual?['题量','分值','试卷类型','视频解析','操作']:['试卷类型'])];
+  by('pickerColumns').replaceChildren(...labels.map(label=>{
+    const cell=document.createElement('th');
+    cell.scope='col';
+    cell.textContent=label;
+    return cell;
+  }));
+  for(const paper of visible){
+    const row=document.createElement('tr');
+    row.classList.toggle('selected',state.picked.has(paper.id));
+    const name=document.createElement('td');
+    if(manual) name.append(button(paper.title,()=>paperInfo(paper),'link'));
+    else{
+      const select=checkbox(paper.id,paper.title,state.picked.has(paper.id));
+      select.className='';
+      const input=select.querySelector('input');
+      input.type='radio';
+      input.name='replacement';
+      input.addEventListener('change',()=>{
+        state.picked=new Set([paper.id]);
+        list.querySelector('.selected')?.classList.remove('selected');
+        row.classList.add('selected');
+        renderPickAction();
+      });
+      name.append(select);
+    }
+    row.append(name);
+    const detail=paper.type==='课前测试'?['0','0',paper.type,'0/0']:['—','—',paper.type,'—'];
+    for(const value of [paper.subject,paper.course,paper.board,paper.year,paper.series,paper.part,...(manual?detail:[paper.type])]){
+      const cell=document.createElement('td');
+      cell.textContent=value || '—';
+      row.append(cell);
+    }
+    if(manual){
+      const actions=document.createElement('td');
+      const group=document.createElement('div');
+      group.className='stick-actions';
+      const inBasket=state.picked.has(paper.id);
+      const add=button(inBasket?'移出试卷篮':'＋ 加入试卷篮',()=>{
+        if(inBasket){
+          togglePaper(paper.id);
+          by('pick-'+paper.id)?.focus({preventScroll:true});
+        }else requestAdd([paper],false);
+      },'link');
+      add.id='pick-'+paper.id;
+      add.setAttribute('aria-label',(inBasket?'移出试卷篮':'加入试卷篮')+' '+paper.title);
+      group.append(add,button('布置记录',()=>paperInfo(paper,true),'link'));
+      actions.append(group);
+      row.append(actions);
+    }
+    list.append(row);
+  }
+  if(!visible.length){
+    const row=document.createElement('tr');
+    const cell=document.createElement('td');
+    cell.className='empty no-data';
+    cell.colSpan=labels.length;
+    cell.textContent='没有符合条件的可用试卷';
+    row.append(cell);
+    list.append(row);
+  }
+  if(manual){
+    by('currentPage').textContent=String(state.page);
+    by('previousPage').disabled=state.page===1;
+    by('nextPage').disabled=state.page===pageCount;
+    by('matchCount').textContent='共 '+state.matches.length+' 条';
+  }
+}
+function renderFilterSummaries(){
+  const parts=checked('pickParts');
+  const years=checked('pickYears');
+  by('partSummary').textContent=parts.length?parts.join('、'):'全部';
+  by('yearSummary').textContent=years.length?years.join('、'):'全部';
+}
+function renderPicker(){
+  renderFilterSummaries();
+  state.matches=findMatches();
+  renderPickerRows();
+  renderPickAction();
+}
+function renderPickAction(){
+  const available=state.matches.length;
+  by('manualStatus').textContent='可用 '+available+' 套';
+  by('addAllPapers').disabled=state.matches.every(paper=>state.picked.has(paper.id));
+  by('basketLabel').textContent='试卷篮（'+state.picked.size+'）';
+  by('manualContinue').disabled=by('basketContinue').disabled=!state.picked.size;
+  by('usePapers').disabled=!state.picked.size;
+}
+function refreshPickerAfterFilter(){
+  if(state.pickerMode==='manual') renderFilterSummaries();
+  else renderPicker();
+}
+function applyPickerFilters(){
+  state.criteria=readPickerCriteria();
+  state.page=1;
+  by('yearFilter').open=false;
+  by('partFilter').open=false;
+  renderPicker();
+  by('pickerList').closest('.picker-results').scrollLeft=0;
+}
+for(const id of Object.values(filterFields)){
+  by(id).addEventListener('change',()=>{
+    if(['pickSubject','pickCourse','pickBoard'].includes(id)) updateFilters();
+    refreshPickerAfterFilter();
+  });
+}
+by('query').addEventListener('input',refreshPickerAfterFilter);
+by('query').addEventListener('keydown',event=>{
+  if(event.key==='Enter' && state.pickerMode==='manual') applyPickerFilters();
+});
+by('pickParts').addEventListener('change',refreshPickerAfterFilter);
+by('pickYears').addEventListener('change',refreshPickerAfterFilter);
+by('resetFilters').addEventListener('click',()=>{
+  resetPickerFilters();
+  updateFilters();
+  applyPickerFilters();
+});
+by('searchPapers').addEventListener('click',applyPickerFilters);
+by('previousPage').addEventListener('click',()=>{state.page--;renderPickerRows();});
+by('nextPage').addEventListener('click',()=>{state.page++;renderPickerRows();});
+by('pageSize').addEventListener('change',()=>{state.page=1;renderPickerRows();});
+by('studentRecords').addEventListener('click',()=>paperInfo(null,true));
+function renderBasket(){
+  const items=Array.from(state.picked,id=>inventory.get(id));
+  const list=by('basketList');
+  list.replaceChildren();
+  for(const paper of items){
+    const row=document.createElement('div');
+    row.className='basket-row';
+    const name=document.createElement('span');
+    name.textContent=paper.title;
+    row.append(name,button('移除',()=>{
+      togglePaper(paper.id);
+      renderBasket();
+      by('basketTitle').focus();
+    },'link'));
+    list.append(row);
+  }
+  if(!items.length) list.textContent='试卷篮为空';
+}
+by('basketTitle').tabIndex=-1;
+by('basket').addEventListener('click',()=>{renderBasket();showDialog('basketDialog');});
+function addPapers(items){
+  for(const paper of items) state.picked.add(paper.id);
+  renderPickerRows();
+  renderPickAction();
+  by('basket').focus();
+}
+function requestAdd(items,bulk){
+  const candidates=items.filter(paper=>!state.picked.has(paper.id));
+  if(!candidates.length) return;
+  const ids=new Set(candidates.map(paper=>paper.id));
+  const records=assignmentHistory().filter(record=>ids.has(record.id));
+  if(!records.length){addPapers(candidates);return;}
+  const assigned=new Set(records.map(record=>record.id));
+  const fresh=candidates.filter(paper=>!assigned.has(paper.id));
+  const skipped=items.length-candidates.length;
+  const selected=new Set();
+  const historyCheckboxes=new Map();
+  const selectAll=by('selectAllHistory');
+  const include=by('includeHistory');
+  function updateConfirm(){
+    selectAll.checked=bulk && selected.size===assigned.size;
+    selectAll.indeterminate=selected.size>0 && selected.size<assigned.size;
+    const count=fresh.length+selected.size;
+    include.disabled=bulk && count===0;
+    include.textContent=bulk?'确认加入 '+count+' 套':'加入试卷篮';
+  }
+  by('historyChoice').hidden=!bulk;
+  by('historyTime').textContent=bulk?'最近布置时间':'布置时间';
+  by('historySummary').textContent=bulk
+    ? student().name+'有 '+assigned.size+' 套试卷曾经布置过，请勾选要再次加入的试卷。'
+      +(fresh.length?'确认时将一并加入 '+fresh.length+' 套无记录试卷。':'')
+      +(skipped?'另有 '+skipped+' 套已在篮中。':'')
+    : student().name+' 已有这套试卷的布置记录，是否再次加入试卷篮？';
+  const latest=new Map();
+  for(const record of records){
+    const prior=latest.get(record.id);
+    if(!prior || record.time>=prior.time) latest.set(record.id,record);
+  }
+  const visible=bulk?Array.from(latest.values()):records;
+  by('historyRows').replaceChildren(...visible.map(record=>{
+    const row=document.createElement('tr');
+    const title=inventory.get(record.id).title;
+    if(bulk){
+      const cell=document.createElement('td');
+      const checkbox=document.createElement('input');
+      checkbox.type='checkbox';
+      checkbox.setAttribute('aria-label','再次加入 '+title);
+      historyCheckboxes.set(record.id,checkbox);
+      checkbox.onchange=()=>{
+        if(checkbox.checked) selected.add(record.id);
+        else selected.delete(record.id);
+        updateConfirm();
+      };
+      cell.append(checkbox);
+      row.append(cell);
+    }
+    for(const value of [title,record.time,record.submit,record.grading,record.score,record.grade]){
+      const cell=document.createElement('td');
+      cell.textContent=value;
+      row.append(cell);
+    }
+    return row;
+  }));
+  selectAll.onchange=()=>{
+    const checked=selectAll.checked;
+    selected.clear();
+    for(const [id,checkbox] of historyCheckboxes){
+      checkbox.checked=checked;
+      if(checked) selected.add(id);
+    }
+    updateConfirm();
+  };
+  updateConfirm();
+  include.onclick=()=>{
+    closeDialog('historyConfirm');
+    addPapers(bulk?candidates.filter(paper=>!assigned.has(paper.id)||selected.has(paper.id)):candidates);
+  };
+  showDialog('historyConfirm');
+}
+by('addAllPapers').addEventListener('click',()=>requestAdd(state.matches,true));
+function confirmPicks(){
+  const picked=Array.from(state.picked,id=>inventory.get(id));
+  if(state.pickerMode==='replace'){
+    state.draft[state.replaceIndex].paper=picked[0];
+    state.notice=null;
+    renderPublish();
+    closeDialog('pickerDialog');
+    by('publishTitle').focus();
+    return;
+  }
+  const current=new Map(state.draft.map(row=>[row.paper.id,row]));
+  state.draft=picked.map(paper=>current.get(paper.id) || rowFor(paper));
+  state.notice=null;
+  if(by('basketDialog').open) closeDialog('basketDialog');
+  setManualVisible(false);
+  showPublish();
+  openConfig(true);
+}
+for(const id of ['usePapers','manualContinue','basketContinue']) by(id).addEventListener('click',confirmPicks);
+function showPublish(){
+  by('publish').hidden=false;
+  by('shell').inert=true;
+  const learner=student();
+  by('publishStudent').textContent=learner.name;
+  by('calendarStudent').replaceChildren(option(learner.id,learner.name));
+  by('publish').querySelector('.panel-content').scrollTop=0;
+  renderPublish();
+}
+function hidePublish(){
+  state.draft=[];
+  state.settings=null;
+  state.calendarRange=null;
+  state.notice=null;
+  by('publish').hidden=true;
+  by('shell').inert=false;
+  by('start').focus();
+}
+function renderPublish(){
+  const container=by('paperList');
+  container.replaceChildren();
+  if(!state.draft.length){
+    const empty=document.createElement('p');
+    empty.className='no-data';
+    empty.textContent='当前没有试卷。可以返回备考训练重新选择。';
+    container.append(empty);
+  }
+  for(const row of state.draft){
+    const card=document.createElement('article');
+    card.className='paper';
+    const heading=document.createElement('strong');
+    heading.textContent=row.paper.title+(row.paper.part?' · '+row.paper.part:'');
+    const top=document.createElement('div');
+    top.className='paper-top';
+    const remove=button('移除',()=>{
+      state.draft=state.draft.filter(item=>item!==row);
+      state.notice=null;
+      renderPublish();
+      by('publishTitle').focus();
+    },'link');
+    remove.setAttribute('aria-label','移除 '+row.paper.title);
+    top.append(heading,remove);
+    const body=document.createElement('div');
+    body.className='paper-body';
+    const label=document.createElement('label');
+    label.textContent='答题截止时间';
+    const deadline=document.createElement('input');
+    deadline.type='datetime-local';
+    deadline.id='due-'+row.paper.id;
+    deadline.value=row.due;
+    deadline.min=today+'T00:00';
+    deadline.max=dateAdd(today,365)+'T23:59';
+    deadline.setAttribute('aria-label',row.paper.title+' 答题截止时间');
+    deadline.addEventListener('change',()=>{
+      row.due=deadline.value;
+      state.notice=null;
+      renderPlanStatus();
+    });
+    const loadWarning=document.createElement('p');
+    loadWarning.id='load-'+row.paper.id;
+    loadWarning.className='note warn paper-load-warning';
+    loadWarning.setAttribute('role','status');
+    loadWarning.hidden=true;
+    deadline.setAttribute('aria-describedby',loadWarning.id);
+    label.append(deadline);
+    body.append(label,loadWarning);
+    card.append(top,body);
+    container.append(card);
+  }
+  renderPlanStatus();
+}
+function dailyTrainingLoads(){
+  const loads=new Map();
+  for(const row of state.draft){
+    if(!row.due) continue;
+    const date=row.due.slice(0,10);
+    if(!loads.has(date)) loads.set(date,{pending:0,existing:0});
+    loads.get(date).pending++;
+  }
+  for(const row of studentTraining()){
+    const load=loads.get(row.due.slice(0,10));
+    if(load) load.existing++;
+  }
+  return loads;
+}
+function renderPlanStatus(){
+  const scheduled=state.draft.filter(row=>row.due).length;
+  const count=state.draft.length;
+  const invalid=state.draft.filter(row=>row.due && (row.due<=clockNow() || row.due.slice(0,10)>dateAdd(today,365))).length;
+  by('paperTitle').textContent='已选试卷 '+count+' 套';
+  by('batch').disabled=!count;
+  by('publishCount').textContent=invalid?'有 '+invalid+' 套截止时间无效':scheduled===count?'已设置 '+scheduled+' 套截止时间':'还有 '+(count-scheduled)+' 套未设置截止时间';
+  by('review').disabled=!count || scheduled!==count || Boolean(invalid);
+  by('planNotice').hidden=!state.notice;
+  by('planNotice').textContent=state.notice?.text||'';
+  by('planNotice').classList.toggle('warn',Boolean(state.notice?.warning));
+  const loads=dailyTrainingLoads();
+  for(const row of state.draft){
+    const warning=by('load-'+row.paper.id);
+    const date=row.due.slice(0,10);
+    const load=loads.get(date);
+    const total=load?load.pending+load.existing:0;
+    warning.hidden=total<=3;
+    warning.textContent=warning.hidden?'':date+' 共 '+total+' 套练习试卷，超过 3 套。';
+  }
+  renderCalendar();
+}
+function calendarRange(){
+  if(state.calendarRange) return state.calendarRange;
+  const settings=state.settings || {start:today,end:dateAdd(today,30)};
+  const dates=state.draft.map(row=>row.due.slice(0,10))
+    .filter(date=>date>=today && date<=dateAdd(today,365)).sort();
+  return {
+    start:dates[0] && dates[0]<settings.start?dates[0]:settings.start,
+    end:dates.at(-1)>settings.end?dates.at(-1):settings.end
+  };
+}
+function calendarTasks({start,end}){
+  const tasks=[
+    ...studentTraining().map(row=>({...row,status:'待完成'})),
+    ...state.draft.filter(row=>row.due).map(row=>({...row,status:'待布置'}))
+  ];
+  return tasks.filter(row=>row.due.slice(0,10)>=start && row.due.slice(0,10)<=end)
+    .sort((first,second)=>first.due.localeCompare(second.due));
+}
+function renderCalendar(){
+  const range=calendarRange();
+  by('calendarStart').value=range.start;
+  by('calendarEnd').value=range.end;
+  by('calendarEnd').setCustomValidity('');
+  const tasksByDate=new Map();
+  for(const entry of calendarTasks(range)){
+    const date=entry.due.slice(0,10);
+    if(!tasksByDate.has(date)) tasksByDate.set(date,[]);
+    tasksByDate.get(date).push(entry);
+  }
+  const header=document.createElement('thead');
+  const weekdays=header.insertRow();
+  for(const day of weekdayNames){
+    const cell=document.createElement('th');
+    cell.scope='col';
+    cell.textContent='周'+day;
+    weekdays.append(cell);
+  }
+  const body=document.createElement('tbody');
+  for(let week=weekStart(range.start);week<=range.end;week=dateAdd(week,7)){
+    const dates=body.insertRow();
+    const tasks=document.createElement('tr');
+    tasks.className='calendar-tasks';
+    let hasTasks=false;
+    for(let index=0;index<7;index++){
+      const date=dateAdd(week,index);
+      const label=dates.insertCell();
+      label.className='calendar-date';
+      label.textContent=date;
+      const cell=tasks.insertCell();
+      for(const entry of tasksByDate.get(date) || []){
+        const task=document.createElement('div');
+        task.className='calendar-task';
+        const name=document.createElement('span');
+        name.textContent=student().name;
+        const title=document.createElement('span');
+        title.textContent=entry.paper.title;
+        const status=document.createElement('span');
+        status.className='calendar-task-status';
+        status.classList.toggle('pending',entry.status==='待布置');
+        status.textContent=entry.status;
+        task.title=entry.due.replace('T',' ');
+        task.append(name,title,status);
+        cell.append(task);
+        hasTasks=true;
+      }
+    }
+    if(hasTasks) body.append(tasks);
+  }
+  by('calendar').replaceChildren(header,body);
+}
+function updateCalendarRange(){
+  const start=by('calendarStart');
+  const end=by('calendarEnd');
+  end.setCustomValidity('');
+  if(!start.value || !end.value) return;
+  if(end.value<start.value || end.value>dateAdd(start.value,365)){
+    end.setCustomValidity('结束日期应在开始日期之后，且日程范围最多为 366 天。');
+    end.reportValidity();
+    return;
+  }
+  state.calendarRange={start:start.value,end:end.value};
+  renderCalendar();
+}
+for(const id of ['calendarStart','calendarEnd']) by(id).addEventListener('change',updateCalendarRange);
+by('exportCalendar').addEventListener('click',()=>{
+  if(!by('calendarStart').reportValidity() || !by('calendarEnd').reportValidity()) return;
+  const range=calendarRange();
+  const learner=student();
+  const rows=[['学生','截止时间','试卷名称','状态'],...calendarTasks(range).map(row=>[
+    learner.name,row.due.replace('T',' '),row.paper.title,row.status
+  ])];
+  const escapeXml=value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  const table=rows.map(row=>'<Row>'+row.map(value=>
+    '<Cell><Data ss:Type="String">'+escapeXml(value)+'</Data></Cell>'
+  ).join('')+'</Row>').join('');
+  const workbook='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>'+
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+
+    '<Worksheet ss:Name="刷题计划日程"><Table>'+table+'</Table></Worksheet></Workbook>';
+  const url=URL.createObjectURL(new Blob([workbook],{type:'application/xml;charset=utf-8'}));
+  const download=document.createElement('a');
+  download.href=url;
+  download.download=learner.name+'-刷题计划-'+range.start+'.xml';
+  download.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+by('batch').addEventListener('click',()=>openConfig());
+by('return').addEventListener('click',()=>showDialog('discardDialog'));
+by('cancelPublish').addEventListener('click',()=>showDialog('discardDialog'));
+by('discard').addEventListener('click',()=>{closeDialog('discardDialog');hidePublish();});
+by('review').addEventListener('click',()=>{
+  renderPlanStatus();
+  if(by('review').disabled) return;
+  const dates=state.draft.map(row=>row.due.slice(0,10)).sort();
+  const range=dates[0]===dates.at(-1)?dates[0]:dates[0]+' 至 '+dates.at(-1);
+  by('reviewSummary').textContent='将为 '+student().name+' 发布 '+dates.length+' 套试卷，截止日期为 '+range+'。';
+  const dailyLoads=dailyTrainingLoads();
+  const overloaded=[];
+  for(const date of [...dailyLoads.keys()].sort()){
+    const {pending,existing}=dailyLoads.get(date);
+    const total=pending+existing;
+    if(total<=3) continue;
+    const item=document.createElement('li');
+    item.textContent=date+' 共 '+total+' 套（已有 '+existing+' 套，本次 '+pending+' 套）';
+    overloaded.push(item);
+  }
+  by('reviewLoadDates').replaceChildren(...overloaded);
+  by('reviewLoadWarning').hidden=!overloaded.length;
+  showDialog('reviewDialog');
+});
+by('commit').addEventListener('click',()=>{
+  renderPlanStatus();
+  if(by('review').disabled){
+    closeDialog('reviewDialog');
+    return;
+  }
+  const learner=student();
+  const count=state.draft.length;
+  state.published.push(...state.draft.map(row=>({...row,student:learner,assignedAt:clockNow().replace('T',' ')})));
+  by('listFilter').value=learner.id;
+  listRecords();
+  by('success').textContent='已为 '+learner.name+' 模拟发布 '+count+' 套备考训练。';
+  by('success').hidden=false;
+  closeDialog('reviewDialog');
+  hidePublish();
+});
+</script>
+</body>
+</html>

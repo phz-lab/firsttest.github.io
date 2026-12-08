@@ -336,6 +336,7 @@ function sopStatus(item, status, assignmentTimes) {
 }
 const sopLabels = { normal: '正常', excluded: '不计入', open: '—', exempt: '' };
 const homeworkRecords = [
+  { ...lessons[8], paper: 'ESL 听力练习', size: 10, submissions: '0/1' },
   { ...lessons[9], paper: '的点点滴滴测试', size: 12, submissions: '0/1' },
   { ...courses.accounting, session: '第一节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-29T10:14:45+08:00', grading: true },
   { ...courses.accounting, session: '第二节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-28T17:28:59+08:00', grading: true },
@@ -431,7 +432,7 @@ function renderPending() {
       <td class="left">${status.reason}</td>
       <td class="action">${status.filter !== 'assigned'
         ? `<button type="button" class="link" data-assign="${item.id}" aria-label="去布置 ${item.id}">去布置</button>`
-        : '—'}</td>
+        : `<a class="link" href="#homework?assignment=${encodeURIComponent(assignmentName(item))}">查看</a>`}</td>
     </tr>`
   ).join('') || '<tr><td colspan="10" class="empty">没有符合筛选条件的课节</td></tr>';
   byId('pending-total').textContent = '共 ' + rows.length + ' 节';
@@ -475,13 +476,13 @@ byId('review-prd-button').addEventListener('click', () => byId('review-prd').sho
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
 }
-function renderHistory() {
+function renderHistory(exactName = false) {
   const filter = new FormData(historyForm);
   const query = filter.get('query').trim().toLowerCase();
   const rows = homeworkRecords.map((item, index) => ({ item, index })).filter(({item}) => {
     if (view === 'training' || (view === 'grading' && !item.grading)) return false;
     const text = filter.get('field') === 'group' ? item.group : assignmentName(item);
-    return text.toLowerCase().includes(query);
+    return exactName ? text.toLowerCase() === query : text.toLowerCase().includes(query);
   });
   byId('history-rows').innerHTML = rows.map(({item, index}) => `
     <tr><td>${assignmentName(item)}</td><td>${item.paper}</td><td>${item.group}</td><td>${item.name}</td>
@@ -504,7 +505,8 @@ byId('history-rows').addEventListener('click', event => {
   byId('history-detail').showModal();
 });
 function renderRoute(focus = false) {
-  const route = location.hash.slice(1);
+  const [route, query = ''] = location.hash.slice(1).split('?');
+  const requestedAssignment = route === 'homework' ? new URLSearchParams(query).get('assignment') : null;
   const previous = view;
   view = ['homework', 'training', 'pending', 'grading'].includes(route) ? route : 'home';
   byId('home').hidden = view !== 'home';
@@ -522,8 +524,12 @@ function renderRoute(focus = false) {
   if (view === 'pending') {
     pendingForm.reset();
   } else if (view !== 'home') {
-    if (view !== previous) historyForm.reset();
-    renderHistory();
+    if (view !== previous || route === 'homework') historyForm.reset();
+    if (requestedAssignment) {
+      historyForm.elements.field.value = 'name';
+      historyForm.elements.query.value = requestedAssignment;
+    }
+    renderHistory(Boolean(requestedAssignment));
   }
   if (focus) {
     const current = view === 'home' ? byId('home') : byId('homework');

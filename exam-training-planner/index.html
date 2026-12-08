@@ -156,7 +156,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
         <label class="field"><span>训练结束</span><input id="rangeEnd" type="date" required></label>
       </div>
       <div class="row">
-        <label class="field"><span>每周目标套数</span><select id="quota"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+        <label class="field"><span>每周目标套数</span><input id="quota" type="number" min="1" step="1" required value="2"></label>
         <label class="field"><span>统一截止时刻</span><input id="cutoff" type="time" required value="21:00"></label>
       </div>
       <div class="row"><label class="field"><span>每日刷题套数上限</span><input id="dailyLimit" type="number" min="1" step="1" required></label>
@@ -172,6 +172,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
             <ul>
               <li>按所选年份顺序排卷，同一年份随机。排在前面的卷先分配到较早的截止时间。</li>
               <li>从最早一周开始，只排在训练范围内勾选的星期。今天的统一截止时间已到，就从后续日期排。</li>
+              <li>首尾周等可用日不足时，按「本周可用天数 ÷ 每周选定天数」折算周目标，向下取整。只要有可用日，折算目标至少 1 套。</li>
               <li>每周尽量把试卷分散到不同天，只排 1 套时用这周最早的可用日。可用日都分到 1 套后，才会在同一天加排，且受每日上限和每周目标限制。</li>
               <li>每套卷使用当天的统一截止时刻。排不进去的卷留待老师调整。</li>
             </ul>
@@ -397,7 +398,8 @@ function schedulingSlots(settings,paperCount){
   const slots=[];
   let remaining=paperCount;
   for(const dates of weeks.values()){
-    let quota=Math.min(remaining,settings.quota);
+    const weeklyTarget=Math.max(1,Math.floor(settings.quota*dates.length/settings.days.length));
+    let quota=Math.min(remaining,weeklyTarget);
     const weekSlots=[];
     // Spread the first deadline across available days before adding another to a day.
     let available=dates;

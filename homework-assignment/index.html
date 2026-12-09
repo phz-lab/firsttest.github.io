@@ -192,7 +192,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
               <label><span id="pending-sop-label">SOP完成状态</span><select name="sop" aria-labelledby="pending-sop-label">
                 <option value="">全部状态</option>
                 <option value="normal">正常</option>
-                <option value="excluded">不计入</option>
+                <option value="excluded">不计入分子</option>
                 <option value="open">—（未到截止时间）</option>
               </select></label>
               <label>班级 <input type="search" name="className" placeholder="请输入班级名称"></label>
@@ -212,7 +212,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
             <dl>
               <dt>正常</dt><dd>下课后 168 小时内，在系统内成功布置至少一份有效作业。仅上传系统外作业不算。</dd>
               <dt>—</dt><dd>尚未超过截止时间，目前没有符合条件的作业。</dd>
-              <dt>不计入</dt><dd>超时未布置或超时后补布置的课节仍计入分母，分子记为 0。</dd>
+              <dt>不计入分子</dt><dd>仅上传系统外作业、超时未布置或超时后才补布置的课节计入分母，分子记为 0。</dd>
               <dt>空白</dt><dd>课节符合免布置条件，已从分母排除。模考和系统内作业均已布置时，按正常作业口径统计。</dd>
             </dl>
           </div>
@@ -256,6 +256,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
       <dt>展示时机</dt><dd>课节到达下课时间后，才可在列表中查到。</dd>
       <dt>默认排序</dt><dd>按课节下课时间倒序排列，最近下课的课节排在前面。</dd>
       <dt>模考和作业均已布置</dt><dd>发布系统内作业后显示「已布置」，可查看作业。因模考免布置的课节计入分母，168 小时内至少有一份有效作业才计入分子。扣课时、同天重复课节仍按原分母规则处理。</dd>
+      <dt>仅上传系统外作业</dt><dd>显示「已布置」。课节在分母范围内时，SOP 显示「不计入分子」，分子记 0。</dd>
     </dl>
   </div>
 </dialog>
@@ -296,7 +297,7 @@ const optionalHomeworkLesson = lesson('112809', 'writing', '第四节', '2026-11
 const lessons = [
   lesson('112401', 'writing', '第一节', '2026-11-24', '10:30', '14:30'),
   lesson('112508', 'computing', '第二节', '2026-11-25', '15:00', '17:00'),
-  lesson('112605', 'accounting', '第三节', '2026-11-26', '18:00', '20:00', { externalUpload: true }),
+  lesson('112605', 'accounting', '第三节', '2026-11-26', '18:00', '20:00', { externalUploadedAt: '2026-11-26T21:00:00+08:00' }),
   lesson('112701', 'english', '第一节', '2026-11-27', '14:00', '16:00', { mockExam: 'deferred' }),
   lesson('112903', 'mathematics', '第六节', '2026-11-29', '10:00', '12:00', { mockExam: 'upload' }),
   lesson('113005', 'computing', '第三节', '2026-11-30', '18:30', '20:30'),
@@ -327,10 +328,11 @@ function exemptionReason(item, assignedTime) {
   }
   return '';
 }
-function lessonStatus(item, assignedTime, exemption) {
+function lessonStatus(item, assignedTime, exemption, externalOnly) {
   if (assignedTime !== null) {
     const timing = assignedTime > deadline(item) ? '超时补布置' : '系统内已布置';
-    const reason = exemption ? '主动布置（原免布置：' + exemption + '）' : timing;
+    const assignmentReason = externalOnly ? '仅有系统外上传作业' : timing;
+    const reason = exemption ? assignmentReason + '（原免布置：' + exemption + '）' : assignmentReason;
     return { filter: 'assigned', label: '已布置', reason };
   }
   if (exemption) {
@@ -340,18 +342,20 @@ function lessonStatus(item, assignedTime, exemption) {
   return {
     filter: 'pending',
     label: '待布置',
-    reason: item.externalUpload ? '仅有系统外上传作业' : overdue ? '截止时仍未布置作业' : '尚未布置作业'
+    reason: overdue ? '截止时仍未布置作业' : '尚未布置作业'
   };
 }
-function sopStatus(item, exemption, assignmentTimes) {
+function sopStatus(item, exemption, assignmentTimes, hasExternalUpload) {
   if (exemption) return 'exempt';
   if (assignmentTimes.some(time => time >= item.end && time <= deadline(item))) return 'normal';
+  if (hasExternalUpload) return 'excluded';
   return now <= deadline(item) ? 'open' : 'excluded';
 }
-const sopLabels = { normal: '正常', excluded: '不计入', open: '—', exempt: '' };
+const sopLabels = { normal: '正常', excluded: '不计入分子', open: '—', exempt: '' };
 const homeworkRecords = [
   { ...lessons[8], paper: 'ESL 听力练习', size: 10, submissions: '0/1' },
   { ...optionalHomeworkLesson, paper: '高阶笔试课后练习', size: 8, submissions: '0/1' },
+  { ...lessons[2], assignedAt: lessons[2].externalUploadedAt, paper: '系统外上传作业', size: '—', submissions: '—' },
   { ...lessons[9], paper: '的点点滴滴测试', size: 12, submissions: '0/1' },
   { ...courses.accounting, session: '第一节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-29T10:14:45+08:00', grading: true },
   { ...courses.accounting, session: '第二节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-28T17:28:59+08:00', grading: true },
@@ -373,10 +377,13 @@ const finishedLessons = lessons.filter(item => item.teacher === teacher && item.
     // assignedAt represents an existing published system assignment. External uploads are separate.
     const assignmentTimes = [item.assignedAt, ...(item.additionalAssignmentTimes || [])]
       .map(time => Date.parse(time)).filter(time => time <= now);
-    const assignedTime = assignmentTimes.length ? Math.min(...assignmentTimes) : null;
+    const externalTime = Date.parse(item.externalUploadedAt);
+    const hasExternalUpload = externalTime <= now;
+    const externalOnly = hasExternalUpload && assignmentTimes.length === 0;
+    const assignedTime = assignmentTimes.length ? Math.min(...assignmentTimes) : hasExternalUpload ? externalTime : null;
     const exemption = exemptionReason(item, assignedTime);
-    const status = lessonStatus(item, assignedTime, exemption);
-    return { item, status, assignedTime, sop: sopStatus(item, exemption, assignmentTimes) };
+    const status = lessonStatus(item, assignedTime, exemption, externalOnly);
+    return { item, status, assignedTime, sop: sopStatus(item, exemption, assignmentTimes, hasExternalUpload) };
   });
 const pendingCount = finishedLessons.filter(({ status }) => status.filter === 'pending').length;
 byId('home-count').textContent = pendingCount;

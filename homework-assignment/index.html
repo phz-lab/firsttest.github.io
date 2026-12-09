@@ -213,7 +213,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
               <dt>正常</dt><dd>下课后 168 小时内，在系统内成功布置至少一份有效作业。仅上传系统外作业不算。</dd>
               <dt>—</dt><dd>尚未超过截止时间，目前没有符合条件的作业。</dd>
               <dt>不计入</dt><dd>超时未布置或超时后补布置的课节仍计入分母，分子记为 0。</dd>
-              <dt>空白</dt><dd>课节免布置。老师主动布置后，SOP 仍留空，该课节继续排除在布置率分子和分母之外。</dd>
+              <dt>空白</dt><dd>课节符合免布置条件，已从分母排除。模考和系统内作业均已布置时，按正常作业口径统计。</dd>
             </dl>
           </div>
           <p class="table-footer" id="pending-total" aria-live="polite"></p>
@@ -255,7 +255,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
       <dt>查询范围</dt><dd>查询当前登录老师的授课课节。</dd>
       <dt>展示时机</dt><dd>课节到达下课时间后，才可在列表中查到。</dd>
       <dt>默认排序</dt><dd>按课节下课时间倒序排列，最近下课的课节排在前面。</dd>
-      <dt>免布置后主动布置</dt><dd>发布成功后显示「已布置」，可查看作业。原免布置资格和原因保留，SOP 留空，课节不计入布置率分子和分母。</dd>
+      <dt>模考和作业均已布置</dt><dd>发布系统内作业后显示「已布置」，可查看作业。因模考免布置的课节计入分母，168 小时内至少有一份有效作业才计入分子。扣课时、同天重复课节仍按原分母规则处理。</dd>
     </dl>
   </div>
 </dialog>
@@ -322,7 +322,7 @@ function exemptionReason(item, assignedTime) {
   if (item.wasMockExempt && item.mockExam === 'deleted') {
     return '原模考已删除，保留原免布置资格';
   }
-  if (item.wasMockExempt || (item.mockExam === 'assigned' && assignedTime === null)) {
+  if (item.mockExam === 'assigned' && assignedTime === null) {
     return '已安排模考';
   }
   return '';
@@ -330,7 +330,8 @@ function exemptionReason(item, assignedTime) {
 function lessonStatus(item, assignedTime, exemption) {
   if (assignedTime !== null) {
     const timing = assignedTime > deadline(item) ? '超时补布置' : '系统内已布置';
-    return { filter: 'assigned', label: '已布置', reason: exemption ? '主动布置（原免布置：' + exemption + '）' : timing };
+    const reason = exemption ? '主动布置（原免布置：' + exemption + '）' : timing;
+    return { filter: 'assigned', label: '已布置', reason };
   }
   if (exemption) {
     return { filter: 'exempt', label: '免布置', reason: exemption };

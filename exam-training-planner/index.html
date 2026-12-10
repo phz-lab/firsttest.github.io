@@ -247,9 +247,9 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
 'use strict';
 const by = id => document.getElementById(id);
 const students = [
-  {id:'S10241',name:'陈雨桐',history:['9709_s25_qp_12']},
-  {id:'S10268',name:'林子墨',history:['9709_w25_qp_52','9709_s25_qp_12','9709_s24_qp_12']},
-  {id:'S10305',name:'周昕然',history:['9702_s25_qp_22']}
+  {id:'S10241',name:'陈雨桐',history:[{id:'9709_s25_qp_12',submit:'已提交',grading:'已批改',score:68,maxScore:75,grade:'A'}]},
+  {id:'S10268',name:'林子墨',history:[{id:'9709_w25_qp_52'},{id:'9709_s25_qp_12'},{id:'9709_s24_qp_12'}]},
+  {id:'S10305',name:'周昕然',history:[{id:'9702_s25_qp_22'}]}
 ];
 const subjects = [
   {id:'9709',subject:'数学',course:'A-Level',board:'CAIE',parts:[['P1','纯数学 1','12'],['P3','纯数学 3','32'],['P4','力学 1','42'],['P5','概率统计 1','52']]},
@@ -314,11 +314,19 @@ function studentTraining(learner){
 }
 function assignmentHistory(){
   return selectedStudents().flatMap(learner=>{
-    const prior=learner.history.map(id=>({id,learner,time:'2026-03-03 18:45',submit:'补交',grading:'未批改'}));
+    const prior=learner.history.map(record=>({
+      learner,time:'2026-03-03 18:45',submit:'补交',grading:'未批改',...record
+    }));
     return prior.concat(studentTraining(learner).map(row=>({
       id:row.paper.id,learner,time:row.assignedAt,submit:'待交卷',grading:'待批改'
     })));
   });
+}
+function assignmentResult(record){
+  const fields=[record.submit,record.grading];
+  if(record.score!=null) fields.push('得分 '+record.score+' / '+record.maxScore);
+  if(record.grade) fields.push('等第 '+record.grade);
+  return fields.filter(Boolean).join(' · ');
 }
 function listRecords(){
   const selected=by('listFilter').value;
@@ -585,8 +593,8 @@ function paperInfo(paper,history=false){
   const lines=records.map(row=>row.student.name+' · '+row.paper.title+' · 截止 '+row.due.replace('T',' '));
   if(!paper || history){
     for(const learner of selectedStudents()){
-      for(const id of learner.history.filter(id=>!paper || id===paper.id)){
-        lines.push(learner.name+' · '+(inventory.get(id)?.title || id)+' · 历史训练');
+      for(const record of learner.history.filter(entry=>!paper || entry.id===paper.id)){
+        lines.push([learner.name,inventory.get(record.id)?.title || record.id,'历史训练',assignmentResult(record)].filter(Boolean).join(' · '));
       }
     }
   }
@@ -837,7 +845,7 @@ function requestAdd(items,bulk){
     details.append(summary);
     for(const record of byLearner.values()){
       const line=document.createElement('p');
-      line.textContent=record.learner.name+' · '+record.time+' · '+record.submit+' · '+record.grading;
+      line.textContent=record.learner.name+' · '+record.time+' · '+assignmentResult(record);
       details.append(line);
     }
     if(!bulk) details.open=true;

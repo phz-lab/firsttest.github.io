@@ -79,7 +79,6 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
 .manual-card .stick-actions{display:flex;justify-content:center;gap:4px}.manual-pages{justify-content:flex-end;flex-wrap:wrap;padding:16px 20px 20px}
 .manual-pages button{min-width:36px}.page-current{background:var(--blue);color:white;min-width:33px;padding:6px 8px;text-align:center;border-radius:4px}
 
-.basket-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 @media(max-width:1150px){.manual-card .picker-filters .field{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.manual-page{padding:0 10px 15px}.manual-breadcrumb{min-height:46px}.manual-heading{padding-inline:10px}#manualPickerBody{padding-inline:10px}.manual-card .picker-filters{gap:8px;padding-block:10px}.manual-toolbar{gap:5px;padding-block:10px;flex-wrap:wrap}.manual-card .stick-actions button{font-size:12px;padding-inline:3px}.manual-pages{padding:10px}}
 </style>
@@ -130,7 +129,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
     <div id="planNotice" role="status" class="note" hidden></div>
     <div class="split">
       <section class="paper-area" aria-labelledby="paperTitle">
-        <div class="section-title"><h3 id="paperTitle"></h3><div class="paper-tools"><button class="primary" id="batch">自动分配时间</button></div></div>
+        <div class="section-title"><h3 id="paperTitle"></h3><div class="paper-tools"><button class="link" id="clearBasket">清空试卷篮</button><button class="primary" id="batch">自动分配时间</button></div></div>
         <div class="student-line">学生<strong id="publishStudent"></strong></div>
         <div class="paper-list" id="paperList"></div>
       </section>
@@ -212,7 +211,6 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
       <p id="manualStatus" class="helper" role="status"></p>
       <button id="addAllPapers" title="加入当前页显示的试卷">加入本页全部试卷</button>
       <button id="basket" class="basket-button" title="打开试题篮"><svg class="basket-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16l-2 8H4L2 8Zm3 0 3-5m7 5-3-5M3 11h14M8 11v5m4-5v5"/></svg><span id="basketLabel"></span></button>
-      <button class="link" id="manageBasket">管理试卷篮</button>
       <button id="manualContinue" class="primary">发布试卷</button>
     </div>
     <div class="picker-results" tabindex="0" aria-label="试卷查询结果">
@@ -221,11 +219,6 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
   </div>
   </div>
   <footer class="dialog-foot"><button data-close>返回</button><button id="usePapers" class="primary">确认换卷</button></footer>
-</dialog>
-<dialog id="basketDialog" aria-labelledby="basketTitle">
-  <header class="dialog-head"><h2 id="basketTitle">试卷篮</h2><button class="link" data-close aria-label="关闭">✕</button></header>
-  <div class="dialog-body" id="basketList"></div>
-  <footer class="dialog-foot"><button id="clearBasket">清空试卷篮</button><button data-close>继续选卷</button><button id="basketContinue" class="primary">发布试卷</button></footer>
 </dialog>
 <dialog id="historyConfirm" aria-labelledby="historyTitle">
   <header class="dialog-head"><h2 id="historyTitle">布置记录</h2><button class="link" data-close aria-label="关闭">✕</button></header>
@@ -766,9 +759,9 @@ function renderPickAction(){
   const bulkAction=by('addAllPapers');
   bulkAction.textContent=allPicked?'本页已全部加入':'加入本页全部试卷';
   bulkAction.disabled=!pagePapers.length || allPicked;
-  by('clearBasket').disabled=by('basket').disabled=by('manageBasket').disabled=!state.picked.size;
+  by('basket').disabled=!state.picked.size;
   by('basketLabel').textContent='试题篮（'+state.picked.size+'）';
-  by('manualContinue').disabled=by('basketContinue').disabled=!state.picked.size;
+  by('manualContinue').disabled=!state.picked.size;
   by('usePapers').disabled=!state.picked.size;
 }
 function refreshPickerAfterFilter(){
@@ -805,33 +798,13 @@ by('previousPage').addEventListener('click',()=>{state.page--;renderPickerRows()
 by('nextPage').addEventListener('click',()=>{state.page++;renderPickerRows();renderPickAction();});
 by('pageSize').addEventListener('change',()=>{state.page=1;renderPickerRows();renderPickAction();});
 by('studentRecords').addEventListener('click',()=>paperInfo(null,true));
-function renderBasket(){
-  const items=Array.from(state.picked,id=>inventory.get(id));
-  const list=by('basketList');
-  list.replaceChildren();
-  for(const paper of items){
-    const row=document.createElement('div');
-    row.className='basket-row';
-    const name=document.createElement('span');
-    name.textContent=paper.title;
-    row.append(name,button('移除',()=>{
-      togglePaper(paper.id);
-      renderBasket();
-      by('basketTitle').focus();
-    },'link'));
-    list.append(row);
-  }
-  if(!items.length) list.textContent='试卷篮为空';
-}
 by('clearBasket').addEventListener('click',()=>{
+  state.draft=[];
   state.picked.clear();
-  renderPickerRows();
-  renderPickAction();
-  renderBasket();
-  by('basketTitle').focus();
+  state.notice=null;
+  renderPublish();
+  by('publishTitle').focus();
 });
-by('basketTitle').tabIndex=-1;
-by('manageBasket').addEventListener('click',()=>{renderBasket();showDialog('basketDialog');});
 function addPapers(items){
   for(const paper of items) state.picked.add(paper.id);
   renderPickerRows();
@@ -932,13 +905,12 @@ function confirmPicks(openSchedule){
   const current=new Map(state.draft.map(row=>[row.paper.id,row]));
   state.draft=picked.map(paper=>current.get(paper.id) || rowFor(paper));
   state.notice=null;
-  if(by('basketDialog').open) closeDialog('basketDialog');
   setManualVisible(false);
   showPublish();
   if(openSchedule) openConfig();
   else by('publishTitle').focus();
 }
-for(const id of ['usePapers','manualContinue','basketContinue']){
+for(const id of ['usePapers','manualContinue']){
   by(id).addEventListener('click',()=>confirmPicks(true));
 }
 by('basket').addEventListener('click',()=>confirmPicks(false));
@@ -1044,7 +1016,7 @@ function renderPlanStatus(){
   const count=state.draft.length;
   const invalid=state.draft.filter(row=>row.due && (row.due<=clockNow() || row.due.slice(0,10)>dateAdd(today,365))).length;
   by('paperTitle').textContent='已选试卷 '+count+' 套';
-  by('batch').disabled=!count;
+  by('batch').disabled=by('clearBasket').disabled=!count;
   by('publishCount').textContent=invalid?'有 '+invalid+' 套截止时间无效':scheduled===count?'已设置 '+scheduled+' 套截止时间':'还有 '+(count-scheduled)+' 套未设置截止时间';
   by('review').disabled=!count || scheduled!==count || Boolean(invalid);
   by('planNotice').hidden=!state.notice;

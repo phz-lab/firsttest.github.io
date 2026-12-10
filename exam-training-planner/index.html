@@ -237,7 +237,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
       <div id="historyRows"></div>
     </div>
   </div>
-  <footer class="dialog-foot"><button data-close>取消</button><button class="primary" id="includeHistory"></button></footer>
+  <footer class="dialog-foot"><button data-close>取消</button><button class="primary" id="includeHistory">加入试卷篮</button></footer>
 </dialog>
 <dialog id="paperInfo" aria-labelledby="infoTitle">
   <header class="dialog-head"><h2 id="infoTitle"></h2><button class="link" data-close aria-label="关闭">✕</button></header>
@@ -857,7 +857,6 @@ function requestAdd(items,bulk){
     selectAll.indeterminate=selected.size>0 && selected.size<assigned.size;
     const count=fresh.length+selected.size;
     include.disabled=bulk && count===0;
-    include.textContent=bulk?'加入试卷篮（'+count+' 套）':'加入试卷篮';
   }
   by('singleHistory').hidden=bulk;
   by('bulkHistory').hidden=!bulk;

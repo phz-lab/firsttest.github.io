@@ -214,7 +214,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
 <dialog id="basketDialog" aria-labelledby="basketTitle">
   <header class="dialog-head"><h2 id="basketTitle">试卷篮</h2><button class="link" data-close aria-label="关闭">✕</button></header>
   <div class="dialog-body" id="basketList"></div>
-  <footer class="dialog-foot"><button data-close>继续选卷</button><button id="basketContinue" class="primary">发布试卷</button></footer>
+  <footer class="dialog-foot"><button id="clearBasket">清空试卷篮</button><button data-close>继续选卷</button><button id="basketContinue" class="primary">发布试卷</button></footer>
 </dialog>
 <dialog id="historyConfirm" aria-labelledby="historyTitle" style="width:min(850px,94vw)">
   <header class="dialog-head"><h2 id="historyTitle">布置记录</h2><button class="link" data-close aria-label="关闭">✕</button></header>
@@ -694,10 +694,18 @@ function renderPicker(){
   renderPickerRows();
   renderPickAction();
 }
+function allMatchesPicked(){
+  return state.matches.length>0 && state.matches.every(paper=>state.picked.has(paper.id));
+}
 function renderPickAction(){
   const available=state.matches.length;
   by('manualStatus').textContent='可用 '+available+' 套';
-  by('addAllPapers').disabled=state.matches.every(paper=>state.picked.has(paper.id));
+  const allPicked=allMatchesPicked();
+  const bulkAction=by('addAllPapers');
+  bulkAction.textContent=allPicked?'全部移出试卷篮':'全部加入试卷篮';
+  bulkAction.title=allPicked?'已全部加入。移出当前查询结果，包含其他分页':'加入当前查询结果，包含其他分页';
+  bulkAction.disabled=!available;
+  by('clearBasket').disabled=!state.picked.size;
   by('basketLabel').textContent='试卷篮（'+state.picked.size+'）';
   by('manualContinue').disabled=by('basketContinue').disabled=!state.picked.size;
   by('usePapers').disabled=!state.picked.size;
@@ -754,6 +762,13 @@ function renderBasket(){
   }
   if(!items.length) list.textContent='试卷篮为空';
 }
+by('clearBasket').addEventListener('click',()=>{
+  state.picked.clear();
+  renderPickerRows();
+  renderPickAction();
+  renderBasket();
+  by('basketTitle').focus();
+});
 by('basketTitle').tabIndex=-1;
 by('basket').addEventListener('click',()=>{renderBasket();showDialog('basketDialog');});
 function addPapers(items){
@@ -843,7 +858,15 @@ function requestAdd(items,bulk){
   };
   showDialog('historyConfirm');
 }
-by('addAllPapers').addEventListener('click',()=>requestAdd(state.matches,true));
+by('addAllPapers').addEventListener('click',()=>{
+  if(!allMatchesPicked()){
+    requestAdd(state.matches,true);
+    return;
+  }
+  for(const paper of state.matches) state.picked.delete(paper.id);
+  renderPickerRows();
+  renderPickAction();
+});
 function confirmPicks(){
   const picked=Array.from(state.picked,id=>inventory.get(id));
   if(state.pickerMode==='replace'){

@@ -129,7 +129,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
     <div id="planNotice" role="status" class="note" hidden></div>
     <div class="split">
       <section class="paper-area" aria-labelledby="paperTitle">
-        <div class="section-title"><h3 id="paperTitle"></h3><div class="paper-tools"><button class="link" id="clearBasket">清空试卷篮</button><button class="primary" id="batch">自动分配时间</button></div></div>
+        <div class="section-title"><h3 id="paperTitle"></h3><div class="paper-tools"><button class="primary" id="batch">自动分配时间</button></div></div>
         <div class="student-line">学生<strong id="publishStudent"></strong></div>
         <div class="paper-list" id="paperList"></div>
       </section>
@@ -798,13 +798,6 @@ by('previousPage').addEventListener('click',()=>{state.page--;renderPickerRows()
 by('nextPage').addEventListener('click',()=>{state.page++;renderPickerRows();renderPickAction();});
 by('pageSize').addEventListener('change',()=>{state.page=1;renderPickerRows();renderPickAction();});
 by('studentRecords').addEventListener('click',()=>paperInfo(null,true));
-by('clearBasket').addEventListener('click',()=>{
-  state.draft=[];
-  state.picked.clear();
-  state.notice=null;
-  renderPublish();
-  by('publishTitle').focus();
-});
 function addPapers(items){
   for(const paper of items) state.picked.add(paper.id);
   renderPickerRows();
@@ -1016,7 +1009,7 @@ function renderPlanStatus(){
   const count=state.draft.length;
   const invalid=state.draft.filter(row=>row.due && (row.due<=clockNow() || row.due.slice(0,10)>dateAdd(today,365))).length;
   by('paperTitle').textContent='已选试卷 '+count+' 套';
-  by('batch').disabled=by('clearBasket').disabled=!count;
+  by('batch').disabled=!count;
   by('publishCount').textContent=invalid?'有 '+invalid+' 套截止时间无效':scheduled===count?'已设置 '+scheduled+' 套截止时间':'还有 '+(count-scheduled)+' 套未设置截止时间';
   by('review').disabled=!count || scheduled!==count || Boolean(invalid);
   by('planNotice').hidden=!state.notice;

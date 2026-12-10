@@ -39,7 +39,10 @@ h1,h2,h3,p{margin:0}h1,h2{font-size:17px}h3{font-size:14px} [hidden]{display:non
 #historySummary{color:#60656d}.assignment-scroll{overflow:auto;max-height:42vh}
 .assignment-records{width:100%;border-collapse:collapse;white-space:nowrap;text-align:center}
 .assignment-records th,.assignment-records td{border:1px solid #e6e9f0;padding:10px 12px;color:#30343b}
-.assignment-records th{background:#fafbfd;color:#1c2229}.assignment-details .assignment-scroll{margin-top:8px}
+.assignment-records th{background:#fafbfd;color:#1c2229}.assignment-records .assignment-group th{background:#edf4ff;text-align:left;font-weight:600}
+.assignment-group label,.history-select-all{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.assignment-group .helper{margin-left:8px;font-weight:400}.history-select-all{margin-bottom:9px}
+#bulkHistory .assignment-scroll{max-height:44vh}#bulkHistory thead th{position:sticky;top:0;z-index:1}
 dialog{padding:0;border:1px solid var(--line);border-radius:8px;color:inherit;width:min(550px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 12px 44px #11274a35}dialog.wide{width:min(660px,calc(100vw - 24px))}dialog::backdrop{background:rgba(13,28,55,.46)}
 .dialog-head,.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px 17px;background:white}.dialog-head{border-bottom:1px solid var(--line)}.dialog-foot{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}.dialog-body{padding:16px 17px;display:grid;gap:12px}.field{display:grid;gap:5px;min-width:0}.field>span,.field legend{font-weight:600}.req{color:#a62827}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.option-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.option{display:flex;align-items:center;gap:5px;border:1px solid var(--line);padding:6px 8px;border-radius:4px;cursor:pointer}.option:has(:checked){background:var(--soft);border-color:#a7c7fa;color:#174f9d}
 fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{font-size:12px;color:var(--muted)}.no-data{color:var(--muted);padding:15px;text-align:center}
@@ -188,7 +191,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
       </div>
       <div id="configError" class="error" role="alert"></div>
     </div>
-    <footer class="dialog-foot"><button type="button" id="configBack">返回</button><button type="button" id="configManual" hidden>手动填写时间</button><button class="primary" id="applyConfig">应用排期</button></footer>
+    <footer class="dialog-foot"><button type="button" id="configBack">返回</button><button class="primary" id="applyConfig">应用排期</button></footer>
   </form>
 </dialog>
 <dialog class="picker replace" id="pickerDialog" aria-labelledby="pickerTitle">
@@ -208,7 +211,8 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
     <div class="manual-toolbar" id="manualTools" hidden>
       <p id="manualStatus" class="helper" role="status"></p>
       <button id="addAllPapers" title="加入当前页显示的试卷">加入本页全部试卷</button>
-      <button id="basket" class="basket-button"><svg class="basket-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16l-2 8H4L2 8Zm3 0 3-5m7 5-3-5M3 11h14M8 11v5m4-5v5"/></svg><span id="basketLabel"></span></button>
+      <button id="basket" class="basket-button" title="进入自动分配时间"><svg class="basket-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16l-2 8H4L2 8Zm3 0 3-5m7 5-3-5M3 11h14M8 11v5m4-5v5"/></svg><span id="basketLabel"></span></button>
+      <button class="link" id="manageBasket">管理试卷篮</button>
       <button id="manualContinue" class="primary">发布试卷</button>
     </div>
     <div class="picker-results" tabindex="0" aria-label="试卷查询结果">
@@ -225,7 +229,14 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
 </dialog>
 <dialog id="historyConfirm" aria-labelledby="historyTitle">
   <header class="dialog-head"><h2 id="historyTitle">布置记录</h2><button class="link" data-close aria-label="关闭">✕</button></header>
-  <div class="dialog-body"><p id="historySummary"></p><div id="singleHistory" hidden></div><div class="table-scroll" id="bulkHistory" style="max-height:42vh"><table><thead><tr><th><label class="option"><input type="checkbox" id="selectAllHistory">全选</label></th><th>试卷名称</th><th>有布置记录的学生</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+  <div class="dialog-body">
+    <p id="historySummary"></p>
+    <div id="singleHistory" hidden></div>
+    <div id="bulkHistory" hidden>
+      <label class="history-select-all"><input type="checkbox" id="selectAllHistory">全选有记录的试卷</label>
+      <div id="historyRows"></div>
+    </div>
+  </div>
   <footer class="dialog-foot"><button data-close>取消</button><button class="primary" id="includeHistory"></button></footer>
 </dialog>
 <dialog id="paperInfo" aria-labelledby="infoTitle">
@@ -277,7 +288,12 @@ const inventory = new Map(papers.map(paper => [paper.id,paper]));
 const weekdayNames = ['一','二','三','四','五','六','日'];
 const defaults = () => ({start:today,end:dateAdd(weekStart(today),20),quota:2,dailyLimit:1,yearOrder:'newest',cutoff:'21:00',days:[1,3,5]});
 const today = dateString(new Date());
-const state = {published:[],draft:[],settings:null,notice:null,pickerMode:'manual',picked:new Set(),matches:[],page:1};
+const demoDue=schedulingSlots(defaults(),1)[0];
+const demoTraining=['WPH11_w23','WPH12_w23','WPH14_w23'].map((id,index)=>({
+  paper:inventory.get(id),student:students[0],due:demoDue,assignedAt:clockNow().replace('T',' '),
+  status:index===0?'已完成':'待完成'
+}));
+const state = {published:demoTraining,draft:[],settings:null,notice:null,pickerMode:'manual',picked:new Set(),matches:[],page:1};
 function dateString(date){
   return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
@@ -325,7 +341,7 @@ function assignmentHistory(){
       learner,time:'2026-03-03 18:45',submit:'补交',grading:'未批改',...record
     }));
     return prior.concat(studentTraining(learner).map(row=>({
-      id:row.paper.id,learner,time:row.assignedAt,submit:'待交卷',grading:'待批改'
+      id:row.paper.id,learner,time:row.assignedAt,submit:row.status==='已完成'?'已提交':'待交卷',grading:row.status==='已完成'?'已批改':'待批改'
     })));
   });
 }
@@ -347,7 +363,11 @@ function assignmentTable(records){
     cell.textContent=label;
     heading.append(cell);
   }
-  const body=table.createTBody();
+  appendAssignmentRows(table.createTBody(),records);
+  scroll.append(table);
+  return scroll;
+}
+function appendAssignmentRows(body,records){
   for(const record of records){
     const row=body.insertRow();
     const score=record.score==null?'—':record.score+' / '+record.maxScore;
@@ -355,13 +375,11 @@ function assignmentTable(records){
       row.insertCell().textContent=value||'—';
     }
   }
-  scroll.append(table);
-  return scroll;
 }
 function listRecords(){
   const selected=by('listFilter').value;
   const records=state.published.filter(result => !selected || result.student.id===selected);
-  by('publishedList').innerHTML=records.length ? records.slice().reverse().map(result => '<tr><td>'+result.student.name+'</td><td>'+result.paper.title+'</td><td>'+result.due.replace('T',' ')+'</td><td><span class="status">待交卷</span></td><td>待批改</td></tr>').join('') : '<tr><td colspan="5" class="empty">暂无备考训练记录</td></tr>';
+  by('publishedList').innerHTML=records.length ? records.slice().reverse().map(result => '<tr><td>'+result.student.name+'</td><td>'+result.paper.title+'</td><td>'+result.due.replace('T',' ')+'</td><td><span class="status">'+(result.status==='已完成'?'已提交':'待交卷')+'</span></td><td>'+(result.status==='已完成'?'已批改':'待批改')+'</td></tr>').join('') : '<tr><td colspan="5" class="empty">暂无备考训练记录</td></tr>';
   by('recordCount').textContent='共 '+records.length+' 条';
 }
 for(const entry of students){
@@ -397,7 +415,6 @@ function openConfig(fromPicker=false){
   state.configFromPicker=fromPicker;
   by('configDialog').returnValue='';
   by('configBack').textContent=fromPicker?'返回选卷':'返回';
-  by('configManual').hidden=!fromPicker;
   by('configSelection').textContent=groupLabel()+'共用一套计划 · 已选 '+state.draft.length+' 套试卷';
   const settings=state.settings || defaults();
   by('configTitle').textContent='自动分配时间';
@@ -414,11 +431,10 @@ function openConfig(fromPicker=false){
   renderConfigCapacity();
   showDialog('configDialog');
 }
-by('configBack').addEventListener('click',()=>closeDialog('configDialog'));
-by('configManual').addEventListener('click',()=>by('configDialog').close('manual'));
+by('configBack').addEventListener('click',()=>by('configDialog').close('back'));
 by('configDialog').addEventListener('close',()=>{
   const result=by('configDialog').returnValue;
-  if(state.configFromPicker && !result) openPicker('manual',null,true);
+  if(state.configFromPicker && result==='back') openPicker('manual',null,true);
   else if(state.configFromPicker) by('publishTitle').focus();
   else by('batch').focus();
 });
@@ -752,7 +768,7 @@ function renderPickAction(){
   const bulkAction=by('addAllPapers');
   bulkAction.textContent=allPicked?'本页已全部加入':'加入本页全部试卷';
   bulkAction.disabled=!pagePapers.length || allPicked;
-  by('clearBasket').disabled=!state.picked.size;
+  by('clearBasket').disabled=by('basket').disabled=by('manageBasket').disabled=!state.picked.size;
   by('basketLabel').textContent='试卷篮（'+state.picked.size+'）';
   by('manualContinue').disabled=by('basketContinue').disabled=!state.picked.size;
   by('usePapers').disabled=!state.picked.size;
@@ -817,7 +833,7 @@ by('clearBasket').addEventListener('click',()=>{
   by('basketTitle').focus();
 });
 by('basketTitle').tabIndex=-1;
-by('basket').addEventListener('click',()=>{renderBasket();showDialog('basketDialog');});
+by('manageBasket').addEventListener('click',()=>{renderBasket();showDialog('basketDialog');});
 function addPapers(items){
   for(const paper of items) state.picked.add(paper.id);
   renderPickerRows();
@@ -832,7 +848,6 @@ function requestAdd(items,bulk){
   if(!records.length){addPapers(candidates);return;}
   const assigned=new Set(records.map(record=>record.id));
   const fresh=candidates.filter(paper=>!assigned.has(paper.id));
-  const skipped=items.length-candidates.length;
   const selected=new Set();
   const historyCheckboxes=new Map();
   const selectAll=by('selectAllHistory');
@@ -842,50 +857,54 @@ function requestAdd(items,bulk){
     selectAll.indeterminate=selected.size>0 && selected.size<assigned.size;
     const count=fresh.length+selected.size;
     include.disabled=bulk && count===0;
-    include.textContent=bulk?'确认加入 '+count+' 套':'加入试卷篮';
+    include.textContent=bulk?'加入试卷篮（'+count+' 套）':'加入试卷篮';
   }
   by('singleHistory').hidden=bulk;
   by('bulkHistory').hidden=!bulk;
-  if(!bulk) by('singleHistory').replaceChildren(assignmentTable(records));
-  by('historySummary').textContent=bulk
-    ? assigned.size+' 套试卷有布置记录。勾选的试卷将加入全组计划。'
-      +(fresh.length?'另有 '+fresh.length+' 套无记录试卷会一并加入。':'')
-      +(skipped?'另有 '+skipped+' 套已在篮中。':'')
-    : '该套试卷，学生有布置记录，是否要加入试卷篮？';
-  const recordsByPaper=new Map();
-  for(const record of records){
-    if(!recordsByPaper.has(record.id)) recordsByPaper.set(record.id,new Map());
-    const byLearner=recordsByPaper.get(record.id);
-    const prior=byLearner.get(record.learner.id);
-    if(!prior || record.time>=prior.time) byLearner.set(record.learner.id,record);
-  }
-  const learnerCount=selectedStudents().length;
-  by('historyRows').replaceChildren(...Array.from(recordsByPaper,([id,byLearner])=>{
-    const row=document.createElement('tr');
-    const title=inventory.get(id).title;
-    if(bulk){
-      const cell=document.createElement('td');
+  by('historyTitle').textContent=bulk?'确认重复布置':'布置记录';
+  if(bulk){
+    const learnerCount=selectedStudents().length;
+    by('historySummary').textContent=(fresh.length?fresh.length+' 套无记录试卷将直接加入。':'')+
+      '有记录的试卷默认跳过，勾选后加入全组计划。';
+    const scroll=assignmentTable([]);
+    const table=scroll.querySelector('table');
+    const recordsByPaper=new Map();
+    for(const record of records){
+      if(!recordsByPaper.has(record.id)) recordsByPaper.set(record.id,new Map());
+      const byLearner=recordsByPaper.get(record.id);
+      const prior=byLearner.get(record.learner.id);
+      if(!prior || record.time>=prior.time) byLearner.set(record.learner.id,record);
+    }
+    for(const [id,byLearner] of recordsByPaper){
+      const body=table.createTBody();
+      const row=body.insertRow();
+      row.className='assignment-group';
+      const header=document.createElement('th');
+      header.colSpan=6;
+      header.scope='rowgroup';
+      const label=document.createElement('label');
       const checkbox=document.createElement('input');
       checkbox.type='checkbox';
-      checkbox.setAttribute('aria-label','再次加入 '+title);
+      const title=inventory.get(id).title;
+      label.append(checkbox,document.createTextNode('再次加入 '+title));
       historyCheckboxes.set(id,checkbox);
       checkbox.onchange=()=>{
         if(checkbox.checked) selected.add(id);
         else selected.delete(id);
         updateConfirm();
       };
-      cell.append(checkbox);
-      row.append(cell);
+      const count=document.createElement('span');
+      count.className='helper';
+      count.textContent=byLearner.size+'/'+learnerCount+' 人有布置记录';
+      header.append(label,count);
+      row.append(header);
+      appendAssignmentRows(body,byLearner.values());
     }
-    row.insertCell().textContent=title;
-    const details=document.createElement('details');
-    const summary=document.createElement('summary');
-    summary.textContent=learnerCount+' 人中有 '+byLearner.size+' 人布置过';
-    details.className='assignment-details';
-    details.append(summary,assignmentTable(byLearner.values()));
-    row.insertCell().append(details);
-    return row;
-  }));
+    by('historyRows').replaceChildren(scroll);
+  }else{
+    by('historySummary').textContent='这套试卷有布置记录，还要加入试卷篮吗？';
+    by('singleHistory').replaceChildren(assignmentTable(records));
+  }
   selectAll.onchange=()=>{
     const checked=selectAll.checked;
     selected.clear();
@@ -921,7 +940,7 @@ function confirmPicks(){
   showPublish();
   openConfig(true);
 }
-for(const id of ['usePapers','manualContinue','basketContinue']) by(id).addEventListener('click',confirmPicks);
+for(const id of ['usePapers','manualContinue','basketContinue','basket']) by(id).addEventListener('click',confirmPicks);
 function showPublish(){
   by('publish').hidden=false;
   by('shell').inert=true;

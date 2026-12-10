@@ -33,6 +33,13 @@ h1,h2,h3,p{margin:0}h1,h2{font-size:17px}h3{font-size:14px} [hidden]{display:non
 .capacity-tooltip{display:none;position:absolute;z-index:3;right:0;bottom:100%;width:min(380px,100%);padding:12px 14px;border-radius:6px;background:#26364a;color:#fff;box-shadow:0 4px 14px #11274a35;line-height:1.55}
 .capacity-tooltip ul{margin:4px 0 0;padding-left:18px}
 .capacity-tip:hover .capacity-tooltip,.capacity-tip:focus-within .capacity-tooltip{display:block}
+#historyConfirm,#paperInfo:has(.assignment-records){width:min(800px,94vw);border-color:#e5e7eb;border-radius:5px}
+#historyConfirm .dialog-head,#historyConfirm .dialog-foot,#paperInfo:has(.assignment-records) .dialog-head{border-color:#e8eaee}
+#historyConfirm .dialog-head .link{color:#878b94}
+#historySummary{color:#60656d}.assignment-scroll{overflow:auto;max-height:42vh}
+.assignment-records{width:100%;border-collapse:collapse;white-space:nowrap;text-align:center}
+.assignment-records th,.assignment-records td{border:1px solid #e6e9f0;padding:10px 12px;color:#30343b}
+.assignment-records th{background:#fafbfd;color:#1c2229}.assignment-details .assignment-scroll{margin-top:8px}
 dialog{padding:0;border:1px solid var(--line);border-radius:8px;color:inherit;width:min(550px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 12px 44px #11274a35}dialog.wide{width:min(660px,calc(100vw - 24px))}dialog::backdrop{background:rgba(13,28,55,.46)}
 .dialog-head,.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:12px 17px;background:white}.dialog-head{border-bottom:1px solid var(--line)}.dialog-foot{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}.dialog-body{padding:16px 17px;display:grid;gap:12px}.field{display:grid;gap:5px;min-width:0}.field>span,.field legend{font-weight:600}.req{color:#a62827}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.option-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.option{display:flex;align-items:center;gap:5px;border:1px solid var(--line);padding:6px 8px;border-radius:4px;cursor:pointer}.option:has(:checked){background:var(--soft);border-color:#a7c7fa;color:#174f9d}
 fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{font-size:12px;color:var(--muted)}.no-data{color:var(--muted);padding:15px;text-align:center}
@@ -216,9 +223,9 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
   <div class="dialog-body" id="basketList"></div>
   <footer class="dialog-foot"><button id="clearBasket">清空试卷篮</button><button data-close>继续选卷</button><button id="basketContinue" class="primary">发布试卷</button></footer>
 </dialog>
-<dialog id="historyConfirm" aria-labelledby="historyTitle" style="width:min(850px,94vw)">
+<dialog id="historyConfirm" aria-labelledby="historyTitle">
   <header class="dialog-head"><h2 id="historyTitle">布置记录</h2><button class="link" data-close aria-label="关闭">✕</button></header>
-  <div class="dialog-body"><p id="historySummary"></p><div class="table-scroll" style="max-height:42vh"><table><thead><tr><th id="historyChoice"><label class="option"><input type="checkbox" id="selectAllHistory">全选</label></th><th>试卷名称</th><th>有布置记录的学生</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
+  <div class="dialog-body"><p id="historySummary"></p><div id="singleHistory" hidden></div><div class="table-scroll" id="bulkHistory" style="max-height:42vh"><table><thead><tr><th><label class="option"><input type="checkbox" id="selectAllHistory">全选</label></th><th>试卷名称</th><th>有布置记录的学生</th></tr></thead><tbody id="historyRows"></tbody></table></div></div>
   <footer class="dialog-foot"><button data-close>取消</button><button class="primary" id="includeHistory"></button></footer>
 </dialog>
 <dialog id="paperInfo" aria-labelledby="infoTitle">
@@ -327,6 +334,29 @@ function assignmentResult(record){
   if(record.score!=null) fields.push('得分 '+record.score+' / '+record.maxScore);
   if(record.grade) fields.push('等第 '+record.grade);
   return fields.filter(Boolean).join(' · ');
+}
+function assignmentTable(records){
+  const scroll=document.createElement('div');
+  scroll.className='assignment-scroll';
+  const table=document.createElement('table');
+  table.className='assignment-records';
+  const heading=table.createTHead().insertRow();
+  for(const label of ['学生','布置时间','提交状态','批改状态','得分','等第']){
+    const cell=document.createElement('th');
+    cell.scope='col';
+    cell.textContent=label;
+    heading.append(cell);
+  }
+  const body=table.createTBody();
+  for(const record of records){
+    const row=body.insertRow();
+    const score=record.score==null?'—':record.score+' / '+record.maxScore;
+    for(const value of [record.learner.name,record.time,record.submit,record.grading,score,record.grade||'—']){
+      row.insertCell().textContent=value||'—';
+    }
+  }
+  scroll.append(table);
+  return scroll;
 }
 function listRecords(){
   const selected=by('listFilter').value;
@@ -588,6 +618,13 @@ function findMatches(){
   });
 }
 function paperInfo(paper,history=false){
+  if(paper && history){
+    const records=assignmentHistory().filter(record=>record.id===paper.id);
+    by('infoTitle').textContent='布置记录';
+    by('infoBody').replaceChildren(records.length?assignmentTable(records):'暂无布置记录');
+    showDialog('paperInfo');
+    return;
+  }
   const ids=new Set(selectedStudents().map(learner=>learner.id));
   const records=state.published.filter(row=>ids.has(row.student.id) && (!paper || row.paper.id===paper.id));
   const lines=records.map(row=>row.student.name+' · '+row.paper.title+' · 截止 '+row.due.replace('T',' '));
@@ -807,12 +844,14 @@ function requestAdd(items,bulk){
     include.disabled=bulk && count===0;
     include.textContent=bulk?'确认加入 '+count+' 套':'加入试卷篮';
   }
-  by('historyChoice').hidden=!bulk;
+  by('singleHistory').hidden=bulk;
+  by('bulkHistory').hidden=!bulk;
+  if(!bulk) by('singleHistory').replaceChildren(assignmentTable(records));
   by('historySummary').textContent=bulk
     ? assigned.size+' 套试卷有布置记录。勾选的试卷将加入全组计划。'
       +(fresh.length?'另有 '+fresh.length+' 套无记录试卷会一并加入。':'')
       +(skipped?'另有 '+skipped+' 套已在篮中。':'')
-    : '这套试卷已给部分或全部选中学生布置过。确认后将加入全组计划。';
+    : '该套试卷，学生有布置记录，是否要加入试卷篮？';
   const recordsByPaper=new Map();
   for(const record of records){
     if(!recordsByPaper.has(record.id)) recordsByPaper.set(record.id,new Map());
@@ -842,13 +881,8 @@ function requestAdd(items,bulk){
     const details=document.createElement('details');
     const summary=document.createElement('summary');
     summary.textContent=learnerCount+' 人中有 '+byLearner.size+' 人布置过';
-    details.append(summary);
-    for(const record of byLearner.values()){
-      const line=document.createElement('p');
-      line.textContent=record.learner.name+' · '+record.time+' · '+assignmentResult(record);
-      details.append(line);
-    }
-    if(!bulk) details.open=true;
+    details.className='assignment-details';
+    details.append(summary,assignmentTable(byLearner.values()));
     row.insertCell().append(details);
     return row;
   }));

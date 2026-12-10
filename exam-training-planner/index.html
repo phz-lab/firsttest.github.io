@@ -17,7 +17,7 @@ h1,h2,h3,p{margin:0}h1,h2{font-size:17px}h3{font-size:14px} [hidden]{display:non
 .main{margin:auto;max-width:1680px;padding:25px 26px}.page-heading{margin-bottom:14px}.surface{background:white;border:1px solid var(--line);border-radius:7px}.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);padding:0 19px}.tabs span{padding:12px 0;color:var(--muted)}.tabs .active{color:#1758c7;box-shadow:inset 0 -2px var(--blue);font-weight:650}
 .list-tools{padding:16px 18px;display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap}.list-tools label{display:grid;gap:4px}.list-tools select{min-width:168px}.table-scroll{overflow:auto}.table-scroll table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th,td{padding:10px 15px;border-bottom:1px solid var(--line)}th{font-size:13px;font-weight:600;background:#f6f8fb;color:#455269}td.empty{text-align:center;padding:42px 15px;color:var(--muted)}.list-foot{padding:12px 16px;text-align:right;color:var(--muted);font-size:12px}.status{color:#315a86;background:#edf4fc;border-radius:3px;padding:2px 6px;font-size:12px}
 .panel{position:fixed;inset:0 0 0 158px;background:white;z-index:2;display:flex;flex-direction:column}.panel-head,.panel-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)}.panel-head>div,.panel-footer>div{display:flex;align-items:center;gap:10px}.panel-head p,.panel-footer p{font-size:12px;color:var(--muted)}.panel-footer{border-top:1px solid var(--line);border-bottom:0}.panel-content{min-height:0;flex:1;overflow:auto;padding:18px 22px}.split{display:grid;grid-template-columns:minmax(300px,34%) minmax(0,1fr);gap:20px;align-items:start}
-.paper-area{min-width:0}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.section-title h3{font-size:15px}.student-line{margin-bottom:14px;color:var(--muted)}.student-line strong{color:#26364a;margin-left:7px}.paper-list{display:grid;gap:8px}.paper{border:1px solid var(--line);border-radius:5px;overflow:hidden}.paper-top{background:#edf4fd;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:4px}.paper-top strong{font-size:13px;overflow-wrap:anywhere}.paper-body{padding:8px 10px;display:grid;gap:7px}.paper-load-warning{margin:0}.paper-body>label{display:grid;gap:4px;font-size:12px;color:#455269}.paper-body input[type=datetime-local]{width:100%;font-size:13px}.paper-top button{font-size:12px;min-height:26px;padding-block:2px}.paper:focus-within{border-color:#81aefa}
+.paper-area{min-width:0}.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.section-title h3{font-size:15px}.student-line{margin-bottom:14px;color:var(--muted)}.student-line strong{color:#26364a;margin-left:7px}.paper-list{display:grid;gap:8px}.paper{border:1px solid var(--line);border-radius:5px;overflow:hidden}.paper-top{background:#edf4fd;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:4px}.paper-top strong{font-size:13px;overflow-wrap:anywhere}.paper-body{padding:8px 10px;display:grid;gap:7px}.paper-body>label{display:grid;gap:4px;font-size:12px;color:#455269}.paper-body input[type=datetime-local]{width:100%;font-size:13px}.paper-top button{font-size:12px;min-height:26px;padding-block:2px}.paper:focus-within{border-color:#81aefa}
 .calendar-area{min-width:0;position:sticky;top:0;border-left:4px solid #a3bdf2;padding-left:16px}
 .calendar-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:8px 0 18px;font-size:13px;color:#5f6368}
 .calendar-tools label,.calendar-dates{display:inline-flex;align-items:center;gap:7px}.calendar-dates{flex-wrap:wrap}
@@ -239,15 +239,13 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
 </dialog>
 <dialog id="reviewDialog" aria-labelledby="reviewTitle">
   <header class="dialog-head"><h2 id="reviewTitle">确认发布备考训练</h2><button class="link" data-close aria-label="关闭">✕</button></header>
-  <div class="dialog-body">
-    <p id="reviewSummary"></p>
-    <div id="reviewLoadWarning" class="note warn" hidden>
+  <div class="dialog-body" id="reviewLoadWarning" hidden>
+    <div class="note warn" style="margin:0">
       <p><strong>以下日期的刷题安排超过 3 套</strong></p>
       <ul id="reviewLoadDates" style="margin:6px 0 0;padding-left:20px"></ul>
     </div>
-    <p class="helper">本次为模拟发布，结果会显示在当前页面的备考训练列表。</p>
   </div>
-  <footer class="dialog-foot"><button data-close>返回调整</button><button class="primary" id="commit">模拟发布</button></footer>
+  <footer class="dialog-foot"><button data-close>返回调整</button><button class="primary" id="commit">发布</button></footer>
 </dialog>
 <dialog id="discardDialog" aria-labelledby="discardTitle">
   <header class="dialog-head"><h2 id="discardTitle">退出时间规划？</h2></header>
@@ -967,14 +965,8 @@ function renderPublish(){
       state.notice=null;
       renderPlanStatus();
     });
-    const loadWarning=document.createElement('p');
-    loadWarning.id='load-'+row.paper.id;
-    loadWarning.className='note warn paper-load-warning';
-    loadWarning.setAttribute('role','status');
-    loadWarning.hidden=true;
-    deadline.setAttribute('aria-describedby',loadWarning.id);
     label.append(deadline);
-    body.append(label,loadWarning);
+    body.append(label);
     card.append(top,body);
     container.append(card);
   }
@@ -1015,14 +1007,6 @@ function renderPlanStatus(){
   by('planNotice').hidden=!state.notice;
   by('planNotice').textContent=state.notice?.text||'';
   by('planNotice').classList.toggle('warn',Boolean(state.notice?.warning));
-  const loads=overloadedTrainingDays();
-  for(const row of state.draft){
-    const warning=by('load-'+row.paper.id);
-    const date=row.due.slice(0,10);
-    const overloaded=loads.get(date)||[];
-    warning.hidden=!overloaded.length;
-    warning.textContent=warning.hidden?'':date+' 超过 3 套：'+overloaded.map(({learner,total})=>learner.name+' '+total+' 套').join('、')+'。';
-  }
   renderCalendar();
 }
 function calendarRange(){
@@ -1138,10 +1122,6 @@ by('discard').addEventListener('click',()=>{closeDialog('discardDialog');hidePub
 by('review').addEventListener('click',()=>{
   renderPlanStatus();
   if(by('review').disabled) return;
-  const dates=state.draft.map(row=>row.due.slice(0,10)).sort();
-  const range=dates[0]===dates.at(-1)?dates[0]:dates[0]+' 至 '+dates.at(-1);
-  const learnerCount=selectedStudents().length;
-  by('reviewSummary').textContent='将为 '+groupLabel()+' 各发布 '+dates.length+' 套试卷，共 '+(learnerCount*dates.length)+' 条训练任务，截止日期为 '+range+'。';
   const dailyLoads=overloadedTrainingDays();
   const overloaded=[];
   for(const date of [...dailyLoads.keys()].sort()){

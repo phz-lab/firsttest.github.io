@@ -200,7 +200,7 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
     </div>
     <div class="manual-toolbar" id="manualTools" hidden>
       <p id="manualStatus" class="helper" role="status"></p>
-      <button id="addAllPapers" title="加入当前查询结果，包含其他分页">全部加入试卷篮</button>
+      <button id="addAllPapers" title="加入当前页显示的试卷">加入本页全部试卷</button>
       <button id="basket" class="basket-button"><svg class="basket-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8h16l-2 8H4L2 8Zm3 0 3-5m7 5-3-5M3 11h14M8 11v5m4-5v5"/></svg><span id="basketLabel"></span></button>
       <button id="manualContinue" class="primary">发布试卷</button>
     </div>
@@ -613,7 +613,7 @@ function renderPickerRows(){
   const size=Number(by('pageSize').value);
   const pageCount=Math.max(1,Math.ceil(state.matches.length/size));
   state.page=Math.min(state.page,pageCount);
-  const visible=manual?state.matches.slice((state.page-1)*size,state.page*size):state.matches;
+  const visible=manual?currentPagePapers():state.matches;
   const labels=['试卷名称','科目','课程项','考试局','年份','考试季','Paper',...(manual?['题量','分值','试卷类型','视频解析','操作']:['试卷类型'])];
   by('pickerColumns').replaceChildren(...labels.map(label=>{
     const cell=document.createElement('th');
@@ -694,17 +694,19 @@ function renderPicker(){
   renderPickerRows();
   renderPickAction();
 }
-function allMatchesPicked(){
-  return state.matches.length>0 && state.matches.every(paper=>state.picked.has(paper.id));
+function currentPagePapers(){
+  const size=Number(by('pageSize').value);
+  const start=(state.page-1)*size;
+  return state.matches.slice(start,start+size);
 }
 function renderPickAction(){
   const available=state.matches.length;
   by('manualStatus').textContent='可用 '+available+' 套';
-  const allPicked=allMatchesPicked();
+  const pagePapers=currentPagePapers();
+  const allPicked=pagePapers.length>0 && pagePapers.every(paper=>state.picked.has(paper.id));
   const bulkAction=by('addAllPapers');
-  bulkAction.textContent=allPicked?'全部移出试卷篮':'全部加入试卷篮';
-  bulkAction.title=allPicked?'已全部加入。移出当前查询结果，包含其他分页':'加入当前查询结果，包含其他分页';
-  bulkAction.disabled=!available;
+  bulkAction.textContent=allPicked?'本页已全部加入':'加入本页全部试卷';
+  bulkAction.disabled=!pagePapers.length || allPicked;
   by('clearBasket').disabled=!state.picked.size;
   by('basketLabel').textContent='试卷篮（'+state.picked.size+'）';
   by('manualContinue').disabled=by('basketContinue').disabled=!state.picked.size;
@@ -740,9 +742,9 @@ by('resetFilters').addEventListener('click',()=>{
   applyPickerFilters();
 });
 by('searchPapers').addEventListener('click',applyPickerFilters);
-by('previousPage').addEventListener('click',()=>{state.page--;renderPickerRows();});
-by('nextPage').addEventListener('click',()=>{state.page++;renderPickerRows();});
-by('pageSize').addEventListener('change',()=>{state.page=1;renderPickerRows();});
+by('previousPage').addEventListener('click',()=>{state.page--;renderPickerRows();renderPickAction();});
+by('nextPage').addEventListener('click',()=>{state.page++;renderPickerRows();renderPickAction();});
+by('pageSize').addEventListener('change',()=>{state.page=1;renderPickerRows();renderPickAction();});
 by('studentRecords').addEventListener('click',()=>paperInfo(null,true));
 function renderBasket(){
   const items=Array.from(state.picked,id=>inventory.get(id));
@@ -858,15 +860,7 @@ function requestAdd(items,bulk){
   };
   showDialog('historyConfirm');
 }
-by('addAllPapers').addEventListener('click',()=>{
-  if(!allMatchesPicked()){
-    requestAdd(state.matches,true);
-    return;
-  }
-  for(const paper of state.matches) state.picked.delete(paper.id);
-  renderPickerRows();
-  renderPickAction();
-});
+by('addAllPapers').addEventListener('click',()=>requestAdd(currentPagePapers(),true));
 function confirmPicks(){
   const picked=Array.from(state.picked,id=>inventory.get(id));
   if(state.pickerMode==='replace'){

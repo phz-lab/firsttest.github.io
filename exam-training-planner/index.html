@@ -239,9 +239,9 @@ fieldset{border:0;padding:0;margin:0}.field legend{margin-bottom:5px}.helper{fon
 </dialog>
 <dialog id="reviewDialog" aria-labelledby="reviewTitle">
   <header class="dialog-head"><h2 id="reviewTitle">确认发布备考训练</h2><button class="link" data-close aria-label="关闭">✕</button></header>
-  <div class="dialog-body" id="reviewLoadWarning" hidden>
+  <div class="dialog-body">
     <div class="note warn" style="margin:0">
-      <p><strong>以下日期的刷题安排超过 3 套</strong></p>
+      <p><strong id="reviewLoadTitle">以下日期的刷题安排超过 3 套</strong></p>
       <ul id="reviewLoadDates" style="margin:6px 0 0;padding-left:20px"></ul>
     </div>
   </div>
@@ -1131,8 +1131,15 @@ by('review').addEventListener('click',()=>{
       overloaded.push(item);
     }
   }
+  by('reviewLoadTitle').textContent=overloaded.length
+    ? '以下日期的刷题安排超过 3 套'
+    : '超量提醒示例（本次未超量）';
+  if(!overloaded.length){
+    const example=document.createElement('li');
+    example.textContent=state.draft[0].due.slice(0,10)+' · 示例学生 共 4 套（已有 3 套，本次 1 套）';
+    overloaded.push(example);
+  }
   by('reviewLoadDates').replaceChildren(...overloaded);
-  by('reviewLoadWarning').hidden=!overloaded.length;
   showDialog('reviewDialog');
 });
 by('commit').addEventListener('click',()=>{

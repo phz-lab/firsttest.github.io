@@ -443,7 +443,7 @@ function renderPending() {
       <td class="times">${formatTime(deadline(item))}</td>
       <td class="times">${assignedTime === null ? '—' : formatTime(assignedTime)}</td>
       <td>${status.label}</td>
-      <td class="left status-note${overdue ? ' overdue' : ''}">${overdue ? '已超时' : status.note || '—'}</td>
+      <td class="left status-note${overdue ? ' overdue' : ''}">${overdue ? '已超时' : status.note}</td>
       <td class="action">${status.filter !== 'assigned'
         ? `<button type="button" class="link" data-assign="${item.id}" aria-label="去布置 ${item.id}">去布置</button>`
         : `<a class="link" href="#homework?assignment=${encodeURIComponent(assignmentName(item))}">查看</a>`}</td>

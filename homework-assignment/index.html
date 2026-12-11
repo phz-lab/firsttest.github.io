@@ -91,7 +91,6 @@ td{height:46px}
 .muted{color:var(--muted)}
 .overdue{color:#ac5034}
 .lesson-date-range{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.status-note{display:block;margin-top:2px;font-size:12px}
 .status-note:not(.overdue){color:#606a79}
 .empty{height:115px;color:var(--muted)}
 .link{padding:3px 0;background:none;border:0;color:var(--link);white-space:nowrap}
@@ -200,7 +199,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
           </div>
           <div class="table-wrap" role="region" aria-label="待布置课节表格" tabindex="0">
             <table class="pending-table">
-              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>状态</th><th>操作</th></tr></thead>
+              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>布置状态</th><th class="left">状态说明</th><th>操作</th></tr></thead>
               <tbody id="pending-rows"></tbody>
             </table>
           </div>
@@ -365,7 +364,8 @@ const finishedLessons = lessons.filter(item => item.teacher === teacher && item.
     const assignedTime = assignmentTimes.length ? Math.min(...assignmentTimes) : hasExternalUpload ? externalTime : null;
     const exemption = exemptionReason(item, assignedTime);
     const status = lessonStatus(assignedTime, exemption, externalOnly);
-    return { item, status, assignedTime, lessonDate: formatTime(item.start).slice(0, 10) };
+    const overdue = status.filter === 'pending' && now > deadline(item);
+    return { item, status, assignedTime, overdue, lessonDate: formatTime(item.start).slice(0, 10) };
   });
 const pendingCount = finishedLessons.filter(({ status }) => status.filter === 'pending').length;
 byId('home-count').textContent = pendingCount;
@@ -425,18 +425,19 @@ function renderPending() {
     (!studentName || (item.students || [item.student || '']).some(name => name.toLowerCase().includes(studentName))) &&
     (!lessonFrom || lessonDate >= lessonFrom) && (!lessonTo || lessonDate <= lessonTo)
   ).sort((first, second) => second.item.end - first.item.end);
-  byId('pending-rows').innerHTML = rows.map(({ item, status, assignedTime }) => `
+  byId('pending-rows').innerHTML = rows.map(({ item, status, assignedTime, overdue }) => `
     <tr>
       <td class="left">${item.group}</td><td class="left">${item.name}</td><td>${item.students?.join('、') || item.student || '—'}</td>
       <td class="times">${formatTime(item.start)}</td>
-      <td class="times">${formatTime(deadline(item))}${status.filter === 'pending' && now > deadline(item) ? '<span class="status-note overdue">已超时</span>' : ''}</td>
+      <td class="times">${formatTime(deadline(item))}</td>
       <td class="times">${assignedTime === null ? '—' : formatTime(assignedTime)}</td>
-      <td>${status.label}${status.note ? `<span class="status-note">${status.note}</span>` : ''}</td>
+      <td>${status.label}</td>
+      <td class="left status-note${overdue ? ' overdue' : ''}">${overdue ? '已超时' : status.note || '—'}</td>
       <td class="action">${status.filter !== 'assigned'
         ? `<button type="button" class="link" data-assign="${item.id}" aria-label="去布置 ${item.id}">去布置</button>`
         : `<a class="link" href="#homework?assignment=${encodeURIComponent(assignmentName(item))}">查看</a>`}</td>
     </tr>`
-  ).join('') || '<tr><td colspan="8" class="empty">没有符合筛选条件的课节</td></tr>';
+  ).join('') || '<tr><td colspan="9" class="empty">没有符合筛选条件的课节</td></tr>';
   byId('pending-total').textContent = '共 ' + rows.length + ' 节';
 }
 function clearDateRangeError() {

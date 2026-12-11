@@ -92,6 +92,10 @@ td{height:46px}
 .overdue{color:#ac5034}
 .lesson-date-range{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .status-note:not(.overdue){color:#606a79}
+.status-help{width:22px;height:22px;margin-left:5px;padding:0;border:1px solid #c5cfdf;border-radius:50%;background:#fff;color:#42618d;font-weight:600;anchor-name:--status-help}
+.status-tip{width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:#fff;color:#303133;box-shadow:0 8px 26px #17223833;font-size:13px}
+.status-tip dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:9px 12px}
+@supports (position-anchor: --status-help){.status-tip{position-anchor:--status-help;position-area:block-end span-inline-start;position-try-fallbacks:flip-block,flip-inline;margin:6px}}
 .empty{height:115px;color:var(--muted)}
 .link{padding:3px 0;background:none;border:0;color:var(--link);white-space:nowrap}
 .table-footer{font-size:12px;text-align:right;margin:12px 0 0;color:var(--muted)}
@@ -199,9 +203,16 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
           </div>
           <div class="table-wrap" role="region" aria-label="待布置课节表格" tabindex="0">
             <table class="pending-table">
-              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>布置状态</th><th class="left">状态说明</th><th>操作</th></tr></thead>
+              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>布置状态</th><th class="left">状态说明<button type="button" class="status-help" popovertarget="status-tip" aria-label="查看状态说明规则">!</button></th><th>操作</th></tr></thead>
               <tbody id="pending-rows"></tbody>
             </table>
+          </div>
+          <div class="status-tip" id="status-tip" popover>
+            <dl class="detail-grid">
+              <dt>免布置原因</dt><dd>说明课节免布置的具体原因，例如已安排模考或学员缺勤。</dd>
+              <dt>系统外作业</dt><dd>该课节仅上传了系统外作业，布置状态显示「已布置」。</dd>
+              <dt>已超时</dt><dd>超过下课后 168 小时仍待布置，可以继续补布置。</dd>
+            </dl>
           </div>
           <p class="table-footer" id="pending-total" aria-live="polite"></p>
         </div>

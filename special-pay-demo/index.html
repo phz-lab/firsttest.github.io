@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>课酬规则</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--blue:#3483ec;--border:#d9dce5;--line:#e7e9ef;--surface:#f7f7f7}
+body{margin:0;color:#303133;background:#f7f7f7;font:14px/1.5 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}
+button:focus-visible,select:focus-visible{outline:2px solid #1254aa;outline-offset:2px}
+[hidden]{display:none!important}
+.sidebar{position:fixed;inset:0 auto 0 0;width:12.2%;background:#202f51;color:#fff;font-size:14px}
+.brand{height:82px;display:grid;align-content:center;text-align:center;font:bold clamp(12px,1.2vw,20px) Georgia,serif;letter-spacing:.02em}
+.brand small{font:10px Arial,sans-serif;letter-spacing:.3em;margin-top:5px}
+.menu{padding:15px 20px 15px 36px;white-space:nowrap}.menu.sub{padding-left:23%;background:#151f36}.menu.active{margin:4px 7px;background:#334565;border-radius:6px}
+.workbench{margin-left:12.2%;padding:0 20px}.workbench header{height:46px;background:white;font-size:19px;padding:8px 6px}.crumb{margin:14px 0 20px;color:#666}
+.underlay{padding:24px 20px;background:white;min-height:65vh}.ghost-row{margin-bottom:20px;display:flex;align-items:center;gap:25px}.ghost-field{display:inline-block;border:1px solid var(--border);color:#777;border-radius:4px;padding:5px 15px;width:220px}
+.sample{margin-top:20px;border:1px solid var(--line);border-radius:10px;padding:12px;max-width:420px}.sample b{color:#286ccc}
+.mask{position:fixed;inset:0;background:#0008}
+.drawer{position:fixed;inset:0 0 0 auto;width:69.8%;min-width:min(850px,100%);background:#fff;box-shadow:-4px 0 18px #0001;overflow:auto}
+.drawer-head{height:44px;display:flex;align-items:center;gap:20px;padding:0 20px;background:#fff;border-bottom:1px solid #eee;color:#111;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;height:32px;padding:0 15px;border:1px solid var(--border);border-radius:4px;background:#fff;color:#606266}
+.primary,.pager .current{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+.close{width:32px;padding:0;font-size:22px;font-weight:400}
+.content{padding:20px 24px 24px}
+.section-bar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px;min-height:40px}
+.section-bar h1{align-self:stretch;margin:0 0 -2px;padding:8px 0;color:#25272b;border-bottom:2px solid #25272b;font-size:15px}
+.link{text-decoration:none;border:0;background:transparent;color:#2676db;font-weight:600;padding:4px;white-space:nowrap}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px;margin-bottom:18px}
+.field{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:6px;min-width:0;color:#606266;white-space:nowrap}
+
+select{min-width:0;width:100%;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:4px;color:#444;background:#fff}
+select:has(option:checked[value=""]){color:#767676}
+.actions{display:flex;gap:10px;justify-content:flex-end;align-items:end}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font-size:12px;background:#fff}
+th,td{border:0;border-bottom:1px solid var(--line);padding:10px 6px;height:44px}th{height:42px;color:#60656e;background:#fafafa;font-weight:500}
+tbody tr:hover{background:#fafbfc}.empty{height:100px;color:#666}
+.pager{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;margin-top:16px;color:#606266}
+.pager button{height:28px;min-width:30px;padding:0 6px}.pager select{width:98px;height:28px}
+.note{margin:12px 0 0;color:#666;font-size:12px;text-align:right}
+dialog{width:min(850px,90vw);max-height:90vh;border:0;border-radius:6px;padding:0;color:#303133;box-shadow:0 10px 35px #0003}
+dialog::backdrop{background:#0006}dialog header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line)}
+dialog h2{font-size:17px;margin:0}.flow-body{padding:20px 26px 26px}
+.flow-head,.lane{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:center;text-align:center}
+.flow-head{color:#606266;margin-bottom:10px}
+.node{background:#eff6ff;border:1px solid #bfd8fa;border-radius:4px;padding:9px 6px;font-weight:600}
+.lane{border:1px solid var(--line);border-radius:5px;padding:13px;margin-bottom:12px}
+.branches{display:grid;gap:8px}
+.course{background:#f7f8fa;border-color:#e0e3eb;font-weight:400}.gold{background:#fff8e6;border-color:#ead393;color:#79570d}.star{background:#e9f2ff;border-color:#b8d4ff;color:#174d9c}.normal{background:#f7f8fa;border-color:#e0e3eb;color:#4b5563}
+.branch{position:relative;align-self:stretch;display:grid;gap:8px;align-items:stretch;color:#8494aa}
+.branch::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;border-left:1px solid #8494aa}
+.branch::after{content:"";position:absolute;left:0;right:50%;top:50%;border-top:1px solid #8494aa}
+.branch span{position:relative;color:transparent}.branch span::before{content:"";position:absolute;left:50%;right:3px;top:50%;border-top:1px solid #8494aa}.branch span::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;border-top:1px solid #8494aa;border-right:1px solid #8494aa;transform:translateY(-45%) rotate(45deg)}.arrows{display:grid;gap:8px}.arrows span{height:41px;display:grid;place-items:center;color:#8494aa;font-size:18px}
+#detail{width:min(500px,90vw);border-radius:4px}
+.edit-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.edit-heading small{color:#995300}
+.icon-close{border:0;background:transparent;color:#666;font:22px/1 Arial;padding:4px}
+.edit-body{padding:18px 22px}
+.edit-context{margin:0 0 16px;color:#606266;font-size:13px}
+.increase-group{margin:0;padding:0;border:0;min-width:0}
+.amount-header{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:8px;margin-bottom:12px;color:#60656e;font-size:12px}.amount-header span:last-child{text-align:right}
+.increase-row{display:grid;grid-template-columns:minmax(0,1fr) 140px;align-items:center;gap:8px;margin-bottom:12px}
+.increase-row input[type=number]{width:100%;height:32px;padding:0 8px;border:1px solid var(--border);border-radius:4px;font:inherit}
+.amount-cell{font-weight:600;white-space:nowrap}
+.amount-cell.inactive{font-weight:400;color:#606266}
+.edit-foot{display:flex;justify-content:flex-end;gap:12px;padding:10px 20px;border-top:1px solid var(--line)}
+.save-status{margin:10px 0 0;color:#176845}
+.save-status:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<aside class="sidebar" aria-label="工作台导航示意">
+  <div class="brand">VISION ACADEMY<small>唯寻国际教育</small></div>
+  <div class="menu">员工管理</div><div class="menu sub">员工列表</div><div class="menu sub">Moka同步</div>
+  <div class="menu">角色管理</div><div class="menu">教师管理</div>
+  <div class="menu sub">教师列表</div><div class="menu sub">教师课酬</div><div class="menu sub active">课酬配置</div>
+  <div class="menu sub">课酬规则</div><div class="menu">配置中心</div><div class="menu">操作日志</div>
+</aside>
+<main class="workbench" id="workbench" inert>
+  <header>人事工作台</header>
+  <p class="crumb"><b style="color:#2676db">教师管理</b>　/　课酬配置</p>
+  <div class="underlay">
+    <div class="ghost-row">事业部 <span class="ghost-field">请选择事业部</span></div>
+    <div class="ghost-row">科　目 <span class="ghost-field">请选择科目</span></div>
+    <div class="ghost-row">岗位状态 <span class="ghost-field">在职</span></div>
+    <button class="btn primary" id="openRules" type="button">课酬规则</button>
+    <div class="sample"><b>示例教师　｜　金牌教师</b><p>普通课酬　基本薪水　200.00</p><table><tr><th>上课人数</th><td>1</td></tr><tr><th>系数</th><td>1</td></tr><tr><th>课酬</th><td>200</td></tr></table></div>
+  </div>
+</main>
+<div class="mask" id="mask"></div>
+<section class="drawer" id="rules" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <header class="drawer-head"><button class="btn primary close" id="closeRules" type="button" aria-label="关闭课酬规则">×</button><strong id="drawerTitle">课酬规则</strong><span class="demo-mark">演示</span></header>
+  <div class="content">
+    <div class="section-bar"><h1>特殊课酬</h1><div><a class="link" href="effective-date.html">课酬生效时间</a><a class="link" href="teacher-pay.html">课酬配置详情</a><button class="link" id="openFlow" type="button">课酬判定流程</button></div></div>
+    <form class="filters" id="filters">
+      <label class="field">归属事业部<select name="division" aria-label="归属事业部"><option value="">选择事业部</option></select></label>
+      <label class="field">课程体系<select name="system" aria-label="课程体系"><option value="">选择课程体系</option></select></label>
+      <label class="field short">班型<select name="classType" aria-label="班型"><option value="">选择班型</option></select></label>
+      <label class="field">课程项<select name="course" aria-label="课程项"><option value="">选择课程项</option></select></label>
+      <label class="field">是否移除高数<select name="remove" aria-label="是否移除高数"><option value="">请选择</option><option>是</option><option>否</option></select></label>
+      <label class="field">商品标签<select name="productTag" aria-label="商品标签"><option value="">全部</option><option>金牌</option><option>明星</option></select></label>
+      <label class="field">适用教师级别<select name="teacherLevel" aria-label="适用教师级别"><option value="">全部</option><option>金牌教师</option><option>明星教师</option></select></label>
+      <div class="actions"><button class="btn" type="reset">重置</button><button class="btn primary" type="submit">查询</button></div>
+    </form>
+    <table aria-label="特殊课酬规则">
+      <thead><tr><th>事业部</th><th>课程体系</th><th>课程项</th><th>班型</th><th>是否移除高数</th><th>金牌教师上涨金额</th><th>明星教师上涨金额</th><th>商品标签</th><th>操作</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+    <div class="pager"><nav id="pages" aria-label="分页"></nav><label><select id="pageSize" aria-label="每页条数"><option value="10">10条/页</option><option value="20">20条/页</option></select></label><span id="total" role="status"></span></div>
+    <p class="save-status" id="saveStatus" role="status"></p>
+    
+  </div>
+</section>
+<dialog id="flow" aria-labelledby="flowTitle">
+  <header><h2 id="flowTitle">课酬判定流程</h2><button class="btn" type="button" data-close>关闭</button></header>
+  <div class="flow-body">
+    <div class="flow-head"><span>教师身份</span><span></span><span>所授课程</span><span></span><span>适用课酬</span></div>
+    <section class="lane" aria-label="金牌教师课酬路径">
+      <div class="node">金牌教师</div>
+      <div class="branch" aria-hidden="true"><span>⟶</span><span>⟶</span></div>
+      <div class="branches"><div class="node course">金牌课程</div><div class="node course">普通课程</div></div>
+      <div class="arrows" aria-hidden="true"><span>→</span><span>→</span></div>
+      <div class="branches"><div class="node gold">金牌课酬</div><div class="node normal">普通课酬</div></div>
+    </section>
+    <section class="lane" aria-label="明星教师课酬路径">
+      <div class="node">明星教师</div>
+      <div class="branch" aria-hidden="true"><span>⟶</span><span>⟶</span><span>⟶</span></div>
+      <div class="branches"><div class="node course">明星课程</div><div class="node course">金牌课程</div><div class="node course">普通课程</div></div>
+      <div class="arrows" aria-hidden="true"><span>→</span><span>→</span><span>→</span></div>
+      <div class="branches"><div class="node star">明星课酬</div><div class="node gold">金牌课酬</div><div class="node normal">普通课酬</div></div>
+    </section>
+  </div>
+</dialog>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <header>
+    <div class="edit-heading"><h2 id="detailTitle">课酬规则</h2></div>
+    <button class="icon-close" type="button" data-close aria-label="关闭调整规则">×</button>
+  </header>
+  <form id="ruleEditor">
+    <div class="edit-body">
+      <p class="edit-context" id="editContext"></p>
+      <fieldset class="increase-group">
+        <legend class="sr-only">按教师级别设置上涨金额</legend><div class="amount-header" aria-hidden="true"><span>教师级别</span><span>上涨金额（元）</span></div>
+        <div class="increase-row" id="goldIncreaseField">
+          <label for="goldIncrease">金牌教师</label>
+          <input type="number" name="goldIncrease" id="goldIncrease" min="0" step="0.01" required>
+        </div>
+        <div class="increase-row">
+          <label for="starIncrease">明星教师</label>
+          <input type="number" name="starIncrease" id="starIncrease" min="0" step="0.01" required>
+        </div>
+      </fieldset>
+    </div>
+    <footer class="edit-foot"><button class="btn" type="button" data-close>取消</button><button class="btn primary" type="submit">保存</button></footer>
+  </form>
+</dialog>
+<script>
+const goldRows = [
+  ['高端','高端竞赛','入门竞赛','1v3','是','100.00'],
+  ['高端','高端竞赛','中阶竞赛','1v3','否','--'],
+  ['英联邦','英联邦学科','ALEVEL','大班','是','30.00'],
+  ['英联邦','英联邦学科','ALEVEL','1v3','否','30.00'],
+  ['英联邦','英联邦语培','雅思','1v3','否','20.00'],
+  ['英联邦','英联邦语培','OLEVEL英语','1v3','否','25.00'],
+  ['英联邦','英联邦语培','雅思','1v8','否','20.00'],
+  ['英联邦','英联邦语培','雅思','1v3金牌','否','30.00'],
+  ['英联邦','英联邦语培','雅思','1v8金牌','否','--'],
+  ['英联邦','英联邦语培','雅思','1v1金牌','否','--']
+];
+const starRows = [
+  ['英联邦','英联邦语培','雅思','1v3明星','否','--'],
+  ['英联邦','英联邦学科','ALEVEL','1v3明星','否','--']
+];
+const form = document.querySelector('#filters');
+const columns = ['division', 'system', 'course', 'classType', 'remove', null, 'productTag'];
+const results = document.querySelector('#results');
+const pages = document.querySelector('#pages');
+const pageSize = document.querySelector('#pageSize');
+const detail = document.querySelector('#detail');
+const rows = [
+  ...goldRows.map(([division, system, course, classType, remove, increase]) => [
+    division, system, course, classType, remove,
+    {'金牌教师': increase, '明星教师': classType === '1v3金牌' && course === '雅思' ? '50.00' : increase},
+    '金牌'
+  ]),
+  ...starRows.map(([division, system, course, classType, remove, increase]) => [
+    division, system, course, classType, remove, {'明星教师': increase}, '明星'
+  ])
+];
+const editor = document.querySelector('#ruleEditor');
+const goldIncrease = editor.elements.namedItem('goldIncrease');
+const starIncrease = editor.elements.namedItem('starIncrease');
+const saveStatus = document.querySelector('#saveStatus');
+let selectedRule;
+let appliedFilters = new FormData(form);
+let matching = rows;
+let page = 1;
+function setOptions() {
+  columns.slice(0, 4).forEach((name, index) => {
+    const select = form.elements.namedItem(name);
+    select.options.length = 1;
+    for (const value of new Set(rows.map(row => row[index]))) select.add(new Option(value, value));
+  });
+}
+function editRule(row) {
+  selectedRule = row;
+  const isGold = row[6] === '金牌';
+  const goldAmount = row[5]['金牌教师'];
+  const starAmount = row[5]['明星教师'];
+  document.querySelector('#goldIncreaseField').hidden = !isGold;
+  goldIncrease.disabled = !isGold;
+  goldIncrease.value = isGold && goldAmount !== '--' ? (goldAmount ?? '') : '';
+  starIncrease.value = starAmount === '--' ? '' : (starAmount ?? '');
+  document.querySelector('#detailTitle').textContent = row[6] + '商品课酬规则';
+  document.querySelector('#editContext').textContent = row.slice(0, 4).join(' / ');
+  detail.showModal();
+}
+editor.addEventListener('submit', event => {
+  event.preventDefault();
+  const updated = [...selectedRule];
+  updated[5] = {};
+  if (selectedRule[6] === '金牌') updated[5]['金牌教师'] = goldIncrease.valueAsNumber.toFixed(2);
+  updated[5]['明星教师'] = starIncrease.valueAsNumber.toFixed(2);
+  rows[rows.indexOf(selectedRule)] = updated;
+  detail.close();
+  matching = filteredRows();
+  page = Math.min(page, Math.max(1, Math.ceil(matching.length / Number(pageSize.value))));
+  render();
+  saveStatus.textContent = '已保存课酬规则';
+});
+function addAmountCell(row, amount) {
+  const cell = row.insertCell();
+  cell.className = 'amount-cell';
+  if (amount == null) {
+    cell.classList.add('inactive');
+    cell.textContent = '不适用';
+  } else {
+    cell.textContent = amount === '--' ? '—' : '+' + amount;
+  }
+}
+function render() {
+  const size = Number(pageSize.value);
+  const count = Math.ceil(matching.length / size);
+  results.replaceChildren();
+  for (const row of matching.slice((page - 1) * size, page * size)) {
+    const tr = results.insertRow();
+    row.forEach((value, index) => {
+      if (index === 5) {
+        addAmountCell(tr, value['金牌教师']);
+        addAmountCell(tr, value['明星教师']);
+      } else {
+        tr.insertCell().textContent = value;
+      }
+    });
+    const button = document.createElement('button');
+    button.className = 'link';
+    button.type = 'button';
+    button.textContent = '调整规则';
+    button.addEventListener('click', () => editRule(row));
+    tr.insertCell().append(button);
+  }
+  if (!matching.length) {
+    const cell = results.insertRow().insertCell();
+    cell.colSpan = results.parentElement.tHead.rows[0].cells.length;
+    cell.className = 'empty';
+    cell.textContent = '暂无符合条件的课酬规则';
+  }
+  pages.replaceChildren();
+  if (count) {
+    addPage('‹', page - 1, '上一页');
+    for (let number = 1; number <= count; number++) addPage(number, number, '第' + number + '页');
+    addPage('›', page + 1, '下一页');
+  }
+  document.querySelector('#total').textContent = '共 ' + matching.length + ' 条';
+  function addPage(label, target, description) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn';
+    button.style.marginLeft = '6px';
+    button.textContent = label;
+    button.setAttribute('aria-label', description);
+    button.disabled = target < 1 || target > count;
+    if (label === page) {
+      button.classList.add('current');
+      button.setAttribute('aria-current', 'page');
+    }
+    button.addEventListener('click', () => { page = target; render(); });
+    pages.append(button);
+  }
+}
+function filteredRows() {
+  const level = appliedFilters.get('teacherLevel');
+  return rows.filter(row => (!level || row[5][level] != null) && columns.every((column, index) => {
+    const value = column && appliedFilters.get(column);
+    return !value || value === row[index];
+  }));
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  appliedFilters = new FormData(form);
+  matching = filteredRows();
+  page = 1;
+  render();
+});
+form.addEventListener('reset', () => {
+  appliedFilters = new FormData();
+  matching = rows;
+  page = 1;
+  render();
+});
+pageSize.addEventListener('change', () => { page = 1; render(); });
+const rules = document.querySelector('#rules');
+const mask = document.querySelector('#mask');
+const workbench = document.querySelector('#workbench');
+const openRules = document.querySelector('#openRules');
+const closeRules = document.querySelector('#closeRules');
+function setDrawer(open) {
+  rules.hidden = !open;
+  mask.hidden = !open;
+  workbench.inert = open;
+  (open ? closeRules : openRules).focus();
+}
+openRules.addEventListener('click', () => setDrawer(true));
+closeRules.addEventListener('click', () => setDrawer(false));
+mask.addEventListener('click', () => setDrawer(false));
+const flow = document.querySelector('#flow');
+document.querySelector('#openFlow').addEventListener('click', () => flow.showModal());
+for (const button of document.querySelectorAll('[data-close]')) {
+  button.addEventListener('click', () => button.closest('dialog').close());
+}
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !rules.hidden && !document.querySelector('dialog[open]')) setDrawer(false);
+});
+setOptions();
+render();
+</script>
+</body>
+</html>

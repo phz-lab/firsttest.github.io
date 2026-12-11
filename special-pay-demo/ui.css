@@ -1,0 +1,50 @@
+:root {
+  --blue: #2869d8;
+  --action-text: #1e56ac;
+  --action-hover: #174691;
+  --action-surface: #edf4ff;
+  --control-border: #8793a5;
+  --border: #dfe1e5;
+  --line: #eceef1;
+  --surface: #fafafa;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #25272b;
+}
+button, input, select { font: inherit }
+button, a, input, select { accent-color: var(--blue) }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.btn, select, input { border-radius: 6px }
+.btn:not(.primary, .current), select, input[type=number], input[type=date] { border-color: var(--control-border) }
+.btn:not(.primary, .current) { color: var(--action-text) }
+.btn:not(.primary, .current):hover:enabled { background: var(--action-surface) }
+.btn.primary:hover:enabled, .pager .current:hover:enabled { background: var(--action-hover) }
+.link, .date-link {
+  color: var(--action-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link:hover, .date-link:hover { color: var(--action-hover); background: var(--action-surface) }
+.close, .btn.close, .icon-close {
+  background: var(--action-surface);
+  color: var(--action-text);
+  border: 0;
+  border-radius: 6px;
+  font-weight: 400;
+}
+.close:hover, .btn.close:hover:enabled, .icon-close:hover { background: #dceaff }
+nav button[role=tab] { color: var(--action-text) }
+nav button[role=tab]:hover { background: var(--action-surface) }
+nav button[aria-selected=true] { color: var(--action-text); border-bottom-color: var(--blue) }
+details > summary { color: var(--action-text) }
+details > summary:hover { text-decoration: underline; text-underline-offset: 3px }
+header h1 { font-weight: 600 }
+.demo-mark { font-size: 12px; font-weight: 400; color: #777d86; margin-left: auto }
+dialog::backdrop { background: #11182766 }
+dialog header { background: #fff }
+table { font-variant-numeric: tabular-nums }

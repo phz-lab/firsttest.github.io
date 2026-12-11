@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课酬生效时间</title>
+<link rel="icon" href="data:,">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f7;color:#303133;font:14px/1.55 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+header{height:44px;padding:0 24px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #e9e9eb;background:#fff}
+h1{font-size:16px;margin:0;color:#111}
+.close{display:grid;place-items:center;width:32px;height:32px;border-radius:4px;background:#3483ec;color:#fff;text-decoration:none;font-size:22px}
+main{width:min(100% - 48px,1000px);margin:22px auto}
+details{padding:16px 20px;background:#fff;border:1px solid #e7e9ef;border-radius:4px}summary{cursor:pointer}details table{margin-top:16px}
+section{padding:20px;background:#fff;border:1px solid #e7e9ef;border-radius:4px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 14px;color:#111}
+.fields{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center}
+label{display:flex;align-items:center;gap:8px}
+select,input{font:inherit;color:inherit;border:1px solid #d9dce5;background:#fff;border-radius:4px;height:32px;padding:0 9px}
+select{min-width:178px}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{border:0;border-bottom:1px solid #e7e9ef;padding:9px 12px}
+th{background:#f7f8fa}
+.summary{margin:14px 0 0;color:#4b5563}
+.note{font-size:12px;color:#606266;margin:8px 0 0}
+:focus-visible{outline:2px solid #1f61c0;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header><a class="close" id="back" href="index.html" aria-label="返回">×</a><h1>课酬生效时间</h1><span class="demo-mark">演示</span></header>
+<main>
+  <section aria-labelledby="previewHeading">
+    <h2 id="previewHeading">级别调整</h2>
+    <div class="fields">
+      <label>级别调整<select id="transition"></select></label>
+      <label><span id="effectiveLabel">级别调整生效日期</span><input id="effective" type="date" value="2027-01-01" required></label>
+      <label id="promotionField" hidden>升明星生效日期<input id="promotion" type="date" value="2027-02-01" required></label>
+    </div>
+
+  </section>
+  <section aria-labelledby="outcomeHeading">
+    <h2 id="outcomeHeading">本次调整对课酬的影响</h2>
+    <table>
+      <thead><tr><th scope="col">课酬类型</th><th scope="col">原生效日期</th><th scope="col">本次生效或停用时间</th></tr></thead>
+      <tbody id="outcome"></tbody>
+    </table>
+    <p class="summary" id="summary" role="status"></p>
+  </section>
+  <details>
+    <summary id="allHeading">查看全部调整规则</summary>
+    <table>
+      <thead><tr><th scope="col">级别调整</th><th scope="col">金牌课酬</th><th scope="col">明星课酬</th></tr></thead>
+      <tbody id="all"></tbody>
+    </table>
+  </details>
+</main>
+<script>
+if (new URLSearchParams(location.search).get('from') === 'detail') {
+  document.querySelector('#back').href = 'teacher-pay.html';
+}
+const levels = ['普通', '金牌', '明星'];
+const changes = [[0,1],[0,2],[1,2],[1,0],[2,0],[2,1]];
+const rateLevels = [1,2];
+const originalDates = {1:'2025-03-27', 2:'2026-12-01'};
+const descriptions = {
+  start:'调整日起生效',
+  keep:'沿用原生效日期',
+  stop:'调整日起停用',
+  none:'不适用'
+};
+function effect([before, after], rate) {
+  if (before >= rate) return after >= rate ? 'keep' : 'stop';
+  return after >= rate ? 'start' : 'none';
+}
+function appendRow(table, heading, values) {
+  const row = table.insertRow();
+  const name = document.createElement('th');
+  name.scope = 'row';
+  name.textContent = heading;
+  row.append(name);
+  for (const value of values) row.insertCell().textContent = value;
+}
+const transition = document.querySelector('#transition');
+const effective = document.querySelector('#effective');
+const effectiveLabel = document.querySelector('#effectiveLabel');
+const promotionField = document.querySelector('#promotionField');
+const promotion = document.querySelector('#promotion');
+const outcome = document.querySelector('#outcome');
+const summary = document.querySelector('#summary');
+changes.forEach((change, index) => {
+  const [before, after] = change;
+  const title = levels[before] + ' → ' + levels[after];
+  transition.add(new Option(title, index));
+  appendRow(document.querySelector('#all'), title, rateLevels.map(rate => descriptions[effect(change, rate)]));
+});
+transition.add(new Option('普通 → 金牌 → 明星', 'sequential'));
+function render() {
+  const sequential = transition.value === 'sequential';
+  promotionField.hidden = !sequential;
+  promotion.disabled = !sequential;
+  effectiveLabel.textContent = sequential ? '升金牌生效日期' : '级别调整生效日期';
+  const date = effective.value;
+  outcome.replaceChildren();
+  appendRow(outcome, '普通课酬', ['沿用原配置', '继续适用']);
+  if (sequential) {
+    promotion.min = date;
+    const starDate = promotion.value;
+    const starDateValid = date && starDate && promotion.validity.valid;
+    appendRow(outcome, '金牌课酬', ['—', date ? date + ' 起生效，升明星时保留' : '请选择升金牌生效日期']);
+    appendRow(outcome, '明星课酬', ['—', starDateValid ? starDate + ' 起生效' : '—']);
+    summary.textContent = !date || !starDate
+      ? '请选择两次级别调整的生效日期。'
+      : starDateValid
+        ? '升明星当天，金牌课酬继续适用，明星课酬开始生效。'
+        : '升明星生效日期须等于或晚于升金牌生效日期。';
+    return;
+  }
+  const change = changes[Number(transition.value)];
+  const [before, after] = change;
+  for (const rate of rateLevels) {
+    const result = effect(change, rate);
+    let timing = descriptions[result];
+    if (result === 'start') timing = date ? date + ' 起生效' : '请选择生效日期';
+    if (result === 'stop') timing = date ? date + ' 起停用' : '请选择停用日期';
+    if (result === 'keep') timing = '继续适用';
+    appendRow(outcome, levels[rate] + '课酬', [before >= rate ? originalDates[rate] : '—', timing]);
+  }
+  summary.textContent = date
+    ? date + ' 前按' + levels[before] + '教师适用的规则结算，从当天起按' + levels[after] + '教师适用的规则结算。'
+    : '请选择级别调整生效日期。';
+}
+transition.addEventListener('change', render);
+effective.addEventListener('input', render);
+promotion.addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

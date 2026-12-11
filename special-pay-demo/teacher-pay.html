@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课酬配置详情</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f7f7f7;color:#303133;font:14px/1.5 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,select{font:inherit}button{cursor:pointer}
+header{height:44px;padding:0 24px;display:flex;align-items:center;gap:20px;border-bottom:1px solid #e9e9eb;background:#fff}
+header h1{font-size:16px;margin:0;color:#111}
+.date-link{margin-left:auto;color:#2676db;text-decoration:none;font-weight:600}
+.close{display:grid;place-items:center;width:32px;height:32px;border-radius:4px;background:#3483ec;color:white;text-decoration:none;font-size:22px}
+main{padding:0 32px 32px;max-width:1240px;margin:auto;min-width:820px}
+.teacher{display:grid;grid-template-columns:minmax(290px,2fr) 3fr;gap:24px;padding:20px 0 15px;color:#111}
+.label{display:inline-block;margin-left:10px;padding:1px 8px;border:0;background:transparent;border-radius:4px;font-size:12px}
+nav{display:flex;gap:40px;border-bottom:1px solid #e1e3ea}
+nav button{margin-bottom:-2px;padding:11px 0 8px;border:0;border-bottom:2px solid transparent;background:transparent;font-weight:600;color:#303133}
+nav button[aria-selected=true]{border-bottom-color:#25272b;color:#25272b}
+.pay-block{padding-top:14px;margin-bottom:22px}
+.pay-heading{margin:0 0 12px;font-size:14px;color:#111}.pay-heading strong{margin-right:20px}
+.pay-meta{display:grid;grid-template-columns:minmax(310px,3fr) minmax(320px,2fr);gap:24px;align-items:start;margin-bottom:14px;color:#111}
+.hint{color:#996300;font-size:12px}
+.pay-card,.ordinary{padding:20px;background:#fff;border-radius:4px}
+.ordinary{margin-top:16px}
+.pay-card + .pay-card{margin-top:14px}
+.status{font-size:12px;color:#606266}
+.summary{display:flex;align-items:center;gap:15px 22px;flex-wrap:wrap;margin:0 0 14px}.summary strong{font-weight:400}
+.readonly{display:inline-block;padding:0;color:#25272b;font-weight:500}
+.amounts{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+.amounts th,.amounts td{border:0;border-bottom:1px solid #eceef1;padding:10px 5px}.amounts th{background:#fafafa;font-weight:500}
+.note{color:#666;font-size:12px;margin:12px 0;text-align:right}
+:focus-visible{outline:2px solid #1f61c0;outline-offset:2px}
+</style>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<header><a class="close" href="index.html" aria-label="关闭详情，返回课酬规则">×</a><h1>课酬配置详情</h1><a class="date-link" href="effective-date.html?from=detail">课酬生效时间</a></header>
+<main>
+  <div class="teacher"><div>教师姓名：示例教师（VA000001）<span class="label">明星教师</span></div><div>部门：上海唯寻科技有限公司 / 集团中心 / 师资运营中心 / 师训部 / 跨学科组</div></div>
+  <nav role="tablist" aria-label="课酬类型">
+    <button id="ordinaryTab" type="button" role="tab" aria-selected="false" aria-controls="ordinary" tabindex="-1">普通课酬</button>
+    <button id="goldTab" type="button" role="tab" aria-selected="true" aria-controls="gold">金牌课酬</button>
+    <button id="starTab" type="button" role="tab" aria-selected="false" aria-controls="star" tabindex="-1">明星课酬</button>
+  </nav>
+  <section id="gold" class="pay-block" role="tabpanel" aria-labelledby="goldTab">
+    <h2 class="pay-heading">金牌课酬生效日期：2025-03-27</h2>
+    <div class="pay-meta">
+      <div>课程学科：英联邦 / 英联邦学科 / ALEVEL</div>
+      <div>适用班型：1v12金牌、1v3金牌、1v1金牌试听、1v1金牌、1v8金牌、1v2金牌</div>
+    </div>
+    <div id="goldAmounts" aria-label="金牌课酬配置记录"></div>
+  </section>
+  <section id="star" class="pay-block" role="tabpanel" aria-labelledby="starTab" hidden>
+    <h2 class="pay-heading">明星课酬生效日期：<time id="starStart" datetime="2026-12-01">2026-12-01</time></h2>
+    <div class="pay-meta">
+      <div>课程学科：英联邦 / 英联邦学科 / ALEVEL</div>
+      <div>适用班型：1v1明星、1v1明星试听、1v3明星</div>
+    </div>
+    <div id="starAmounts"></div>
+    
+  </section>
+  <section id="ordinary" class="ordinary" role="tabpanel" aria-labelledby="ordinaryTab" hidden>
+    <p class="summary"><strong>课程学科</strong> 英联邦 / 英联邦学科 / ALEVEL</p>
+    <p class="summary"><strong>基本薪水</strong> 200.00 <strong>基本薪水生效日期</strong> 2026-08-12</p>
+    
+  </section>
+</main>
+<script>
+const payBands = ['1', '2', '3', '4–5', '6–7', '8', '9', '10–25'];
+const factors = [100, 103, 107, 121, 129, 134, 140, 150];
+const goldVersions = [
+  {salary: 340, date: '2026-10-01'},
+  {salary: 330, date: '2025-10-01'},
+  {salary: 320, date: '2025-04-01'},
+  {salary: 340, date: '2025-03-17'}
+];
+
+function buildCard(version, rateName, status) {
+  const card = document.createElement('article');
+  card.className = 'pay-card';
+  const makeRow = (title, values) => '<tr><th scope="row">' + title + '</th>' +
+    values.map(value => '<td>' + value + '</td>').join('') + '</tr>';
+  const salary = version.salary.toFixed(2);
+  const amounts = factors.map(factor => (version.salary * factor / 100).toFixed(2));
+  card.innerHTML = `<p class="summary">
+    <span>基本薪水：<span class="readonly">${salary}</span></span>
+    <span>基本薪水生效日期：<time class="readonly" datetime="${version.date}">${version.date}</time></span>
+    ${status ? `<span class="status">${status}</span>` : ''}
+  </p>
+  <table class="amounts" aria-label="${rateName} ${version.date} 人数档位"><tbody>
+    ${makeRow('上课人数', payBands)}
+    ${makeRow('系数', factors.map(factor => factor / 100))}
+    ${makeRow('课酬', amounts)}
+  </tbody></table>`;
+  return card;
+}
+
+const goldAmounts = document.querySelector('#goldAmounts');
+for (const [index, version] of goldVersions.entries()) {
+  goldAmounts.append(buildCard(version, '金牌课酬', index === 0 ? '当前配置' : '历史配置'));
+}
+const starStart = document.querySelector('#starStart').dateTime;
+const inheritedVersion = goldVersions.find(version => version.date <= starStart);
+document.querySelector('#starAmounts').append(buildCard(inheritedVersion, '明星课酬'));
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function activate(next) {
+  for (const tab of tabs) {
+    const active = tab === next;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+for (const tab of tabs) {
+  tab.addEventListener('click', () => activate(tab));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    const direction = event.key === 'ArrowRight' ? 1 : -1;
+    const next = tabs[(tabs.indexOf(tab) + direction + tabs.length) % tabs.length];
+    activate(next);
+    next.focus();
+  });
+}
+</script>
+</body>
+</html>

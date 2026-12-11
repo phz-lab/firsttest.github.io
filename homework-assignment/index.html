@@ -119,7 +119,6 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
 @media(max-width:1250px){.cards{grid-template-columns:repeat(4,minmax(125px,1fr))}}
 @media(max-width:900px){.shell{grid-template-columns:130px minmax(0,1fr)}.brand{padding:0 6px;gap:5px}.brand-mark{width:28px;height:28px;font-size:17px}.brand strong{font-size:11px}.brand small{letter-spacing:1px}.cards{grid-template-columns:repeat(3,minmax(115px,1fr))}.workspace,main{padding-left:13px;padding-right:13px}.legend{display:none}}
 @media(max-width:600px){.shell{display:block}aside{display:flex;justify-content:space-between;align-items:center;padding:0 8px}.brand{height:45px}aside nav{display:flex}aside nav span.nav-item{display:none}aside nav a{height:45px;padding:0 8px;gap:4px}.top{padding:0 12px;height:43px}.top-title{font-size:15px}.account{gap:6px}.locale{display:none}main{padding:12px}.section-head{padding:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px}.card{min-height:92px;padding:9px}.card .icon{bottom:9px;right:9px;height:23px;width:23px}.card .n{font-size:20px}.tabs{gap:15px}.tabs a{font-size:13px}.workspace{padding:0 10px 14px}.filters{justify-content:flex-start}.dialog-row{flex-wrap:wrap}.dialog-row select{font-size:12px}.paper-options button{padding:0 8px}.paper-options button:first-child{padding-left:0}#paper-message{margin-left:0}}
-#students{display:flex;flex-wrap:wrap;gap:14px} #students label{display:flex;align-items:center;gap:4px} #students input{min-height:0}
 </style>
 </head>
 <body>
@@ -210,7 +209,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
           <div class="status-tip" id="status-tip" popover>
             <dl class="detail-grid">
               <dt>免布置原因</dt><dd>说明课节免布置的具体原因，例如已安排模考或学员缺勤。</dd>
-              <dt>系统外作业</dt><dd>该课节仅上传了系统外作业，布置状态显示「已布置」。</dd>
+              <dt>上传文件布置的作业</dt><dd>该课节仅通过上传文件布置作业，布置状态显示「已布置」。</dd>
               <dt>已超时</dt><dd>超过下课后 168 小时仍待布置，可以继续补布置。</dd>
             </dl>
           </div>
@@ -236,14 +235,13 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
   <div class="dialog-body">
     <div class="dialog-row"><span>班级名称:</span><span id="assignment-group"></span></div>
     <div class="dialog-row"><span>课次:</span><span id="assignment-lesson"></span></div>
-    <div class="dialog-row" id="student-row" hidden><span id="student-label">选择学生（必选）:</span><div id="students" role="group" aria-labelledby="student-label"></div></div>
     <div class="dialog-row"><span>作业名称:</span><span id="assignment-name"></span></div>
     <div class="dialog-row"><span>选择试卷:</span>
       <div class="paper-options">
         <button type="button" class="link">个人试卷库</button><button type="button" class="link">去组卷</button><button type="button" class="link">上传作业</button><button type="button" class="link">布置整卷</button>
       </div>
     </div>
-    <p id="paper-message" class="muted" role="status" hidden>此处仅演示课次预填。</p>
+    <p id="paper-message" class="muted" role="status" hidden>此处仅演示布置入口。</p>
   </div>
 </dialog>
 <dialog id="review-prd" aria-labelledby="review-prd-title">
@@ -255,7 +253,7 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
       <dt>默认日期</dt><dd>按上课日期筛选，默认从今天往前推一个月到今天，包含起止日期，可手动修改。</dd>
       <dt>默认排序</dt><dd>按课节下课时间倒序排列，最近下课的课节排在前面。</dd>
       <dt>模考和作业均已布置</dt><dd>发布系统内作业后显示「已布置」，可查看作业。因模考免布置的课节计入分母，168 小时内至少有一份有效作业才计入分子。扣课时、同天重复课节仍按原分母规则处理。</dd>
-      <dt>仅上传系统外作业</dt><dd>显示「已布置」。课节在分母范围内时，分母记 1，分子记 0。</dd>
+      <dt>仅通过上传文件布置</dt><dd>显示「已布置」。课节在分母范围内时，分母记 1，分子记 0。</dd>
       <dt>作业布置率</dt><dd>纳入考核的课节分母记 1。下课后 168 小时内在系统内成功布置至少一份有效作业，分子记 1。超时未布置或超时后才补布置，分子记 0。符合免布置条件并从分母排除的课节，分子和分母均记 0。</dd>
     </dl>
   </div>
@@ -330,7 +328,7 @@ function exemptionReason(item, assignedTime) {
 }
 function lessonStatus(assignedTime, exemption, externalOnly) {
   if (assignedTime !== null) {
-    return { filter: 'assigned', label: '已布置', note: externalOnly ? '系统外作业' : '' };
+    return { filter: 'assigned', label: '已布置', note: externalOnly ? '上传文件布置的作业' : '' };
   }
   if (exemption) {
     return { filter: 'exempt', label: '免布置', note: exemption };
@@ -340,7 +338,7 @@ function lessonStatus(assignedTime, exemption, externalOnly) {
 const homeworkRecords = [
   { ...lessons[8], paper: 'ESL 听力练习', size: 10, submissions: '0/1' },
   { ...optionalHomeworkLesson, paper: '高阶笔试课后练习', size: 8, submissions: '0/1' },
-  { ...lessons[2], assignedAt: lessons[2].externalUploadedAt, paper: '系统外上传作业', size: '—', submissions: '—' },
+  { ...lessons[2], assignedAt: lessons[2].externalUploadedAt, paper: '上传文件布置的作业', size: '—', submissions: '—' },
   { ...lessons[9], paper: '的点点滴滴测试', size: 12, submissions: '0/1' },
   { ...courses.accounting, session: '第一节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-29T10:14:45+08:00', grading: true },
   { ...courses.accounting, session: '第二节', paper: '测试 AI 批改 2', size: 6, submissions: '1/1', assignedAt: '2026-10-28T17:28:59+08:00', grading: true },
@@ -479,25 +477,13 @@ byId('pending-rows').addEventListener('click', event => {
   const item = lessons.find(row => row.id === button.dataset.assign);
   byId('assignment-group').textContent = item.group;
   byId('assignment-lesson').textContent = item.session + '（' + formatTime(item.start) + '－' + formatTime(item.end) + '）';
-  byId('student-row').hidden = !item.students;
-  byId('students').replaceChildren(...(item.students || []).map(name => {
-    const label = document.createElement('label');
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    label.append(checkbox, name);
-    return label;
-  }));
   byId('assignment-name').textContent = assignmentName(item);
   byId('paper-message').hidden = true;
   assignment.showModal();
 });
-byId('students').addEventListener('change', () => { byId('paper-message').hidden = true; });
 assignment.querySelector('.paper-options').addEventListener('click', event => {
   if (!event.target.closest('button')) return;
-  const missing = !byId('student-row').hidden && !byId('students').querySelector(':checked');
-  byId('paper-message').textContent = missing ? '请至少选择一名学生。' : '此处仅演示布置入口。';
   byId('paper-message').hidden = false;
-  if (missing) byId('students').querySelector('input').focus();
 });
 byId('review-prd-button').addEventListener('click', () => byId('review-prd').showModal());
 for (const dialog of document.querySelectorAll('dialog')) {

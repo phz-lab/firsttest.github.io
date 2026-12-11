@@ -87,15 +87,12 @@ td{height:46px}
 .pending-table{min-width:810px}
 .pending-table .left{text-align:left}
 .pending-table .times,.pending-table .action{white-space:nowrap}
-.sop-help{min-width:22px;min-height:22px;margin-left:4px;padding:0;border:1px solid #c5cfdf;border-radius:50%;background:#fff;color:#42618d;font-weight:600;anchor-name:--sop-help}
-.sop-tip{width:min(350px,calc(100vw - 24px));padding:14px 16px;border:1px solid var(--border);border-radius:8px;background:white;color:#303133;box-shadow:0 8px 26px #17223833;font-size:13px}
-.sop-tip dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:9px 12px}
-.sop-tip dt{font-weight:600}
-.sop-tip dd{margin:0}
-@supports (position-anchor: --sop-help){.sop-tip{position-anchor:--sop-help;position-area:block-end span-inline-start;position-try-fallbacks:flip-block,flip-inline;margin:6px}}
 .history-table{min-width:970px}
 .muted{color:var(--muted)}
 .overdue{color:#ac5034}
+.lesson-date-range{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.status-note{display:block;margin-top:2px;font-size:12px}
+.status-note:not(.overdue){color:#606a79}
 .empty{height:115px;color:var(--muted)}
 .link{padding:3px 0;background:none;border:0;color:var(--link);white-space:nowrap}
 .table-footer{font-size:12px;text-align:right;margin:12px 0 0;color:var(--muted)}
@@ -189,32 +186,23 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
                 <option value="exempt">免布置</option>
                 <option value="all">全部</option>
               </select></label>
-              <label><span id="pending-sop-label">SOP完成状态</span><select name="sop" aria-labelledby="pending-sop-label">
-                <option value="">全部状态</option>
-                <option value="normal">正常</option>
-                <option value="excluded">不计入</option>
-                <option value="open">—（未到截止时间）</option>
-              </select></label>
               <label>班级 <input type="search" name="className" placeholder="请输入班级名称"></label>
               <label>学生姓名 <input type="search" name="studentName" placeholder="请输入学生姓名"></label>
-              <label>上课日期 <input type="date" name="lessonDate"></label>
+              <div class="lesson-date-range" role="group" aria-label="上课日期">
+                <span>上课日期</span>
+                <input type="date" name="lessonFrom" aria-label="上课开始日期">
+                <span>至</span>
+                <input type="date" name="lessonTo" aria-label="上课结束日期">
+              </div>
               <button type="reset" class="control">重置</button>
               <button class="primary">搜索</button>
             </form>
           </div>
           <div class="table-wrap" role="region" aria-label="待布置课节表格" tabindex="0">
             <table class="pending-table">
-              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>状态</th><th>SOP完成状态<button type="button" class="sop-help" popovertarget="sop-tip" aria-label="查看 SOP 完成状态规则">?</button></th><th class="left">原因</th><th>操作</th></tr></thead>
+              <thead><tr><th class="left">班级</th><th class="left">课程</th><th>学生姓名</th><th>上课时间</th><th>布置截止时间</th><th>布置时间</th><th>状态</th><th>操作</th></tr></thead>
               <tbody id="pending-rows"></tbody>
             </table>
-          </div>
-          <div class="sop-tip" id="sop-tip" popover>
-            <dl>
-              <dt>正常</dt><dd>下课后 168 小时内，在系统内成功布置至少一份有效作业。仅上传系统外作业不算。</dd>
-              <dt>—</dt><dd>尚未超过截止时间，目前没有符合条件的作业。</dd>
-              <dt>不计入</dt><dd>仅上传系统外作业、超时未布置或超时后才补布置的课节计入分母，分子记为 0。</dd>
-              <dt>空白</dt><dd>课节符合免布置条件，已从分母排除。模考和系统内作业均已布置时，按正常作业口径统计。</dd>
-            </dl>
           </div>
           <p class="table-footer" id="pending-total" aria-live="polite"></p>
         </div>
@@ -254,9 +242,11 @@ dialog::backdrop{background:rgba(15,26,50,.42)}
     <dl class="detail-grid">
       <dt>查询范围</dt><dd>查询当前登录老师的授课课节。</dd>
       <dt>展示时机</dt><dd>课节到达下课时间后，才可在列表中查到。</dd>
+      <dt>默认日期</dt><dd>按上课日期筛选，默认从今天往前推一个月到今天，包含起止日期，可手动修改。</dd>
       <dt>默认排序</dt><dd>按课节下课时间倒序排列，最近下课的课节排在前面。</dd>
       <dt>模考和作业均已布置</dt><dd>发布系统内作业后显示「已布置」，可查看作业。因模考免布置的课节计入分母，168 小时内至少有一份有效作业才计入分子。扣课时、同天重复课节仍按原分母规则处理。</dd>
-      <dt>仅上传系统外作业</dt><dd>显示「已布置」。课节在分母范围内时，SOP 显示「不计入」，分子记 0。</dd>
+      <dt>仅上传系统外作业</dt><dd>显示「已布置」。课节在分母范围内时，分母记 1，分子记 0。</dd>
+      <dt>作业布置率</dt><dd>纳入考核的课节分母记 1。下课后 168 小时内在系统内成功布置至少一份有效作业，分子记 1。超时未布置或超时后才补布置，分子记 0。符合免布置条件并从分母排除的课节，分子和分母均记 0。</dd>
     </dl>
   </div>
 </dialog>
@@ -328,30 +318,15 @@ function exemptionReason(item, assignedTime) {
   }
   return '';
 }
-function lessonStatus(item, assignedTime, exemption, externalOnly) {
+function lessonStatus(assignedTime, exemption, externalOnly) {
   if (assignedTime !== null) {
-    const timing = assignedTime > deadline(item) ? '超时补布置' : '系统内已布置';
-    const assignmentReason = externalOnly ? '仅有系统外上传作业' : timing;
-    const reason = exemption ? assignmentReason + '（原免布置：' + exemption + '）' : assignmentReason;
-    return { filter: 'assigned', label: '已布置', reason };
+    return { filter: 'assigned', label: '已布置', note: externalOnly ? '系统外作业' : '' };
   }
   if (exemption) {
-    return { filter: 'exempt', label: '免布置', reason: exemption };
+    return { filter: 'exempt', label: '免布置', note: exemption };
   }
-  const overdue = now > deadline(item);
-  return {
-    filter: 'pending',
-    label: '待布置',
-    reason: overdue ? '截止时仍未布置作业' : '尚未布置作业'
-  };
+  return { filter: 'pending', label: '待布置', note: '' };
 }
-function sopStatus(item, exemption, assignmentTimes, hasExternalUpload) {
-  if (exemption) return 'exempt';
-  if (assignmentTimes.some(time => time >= item.end && time <= deadline(item))) return 'normal';
-  if (hasExternalUpload) return 'excluded';
-  return now <= deadline(item) ? 'open' : 'excluded';
-}
-const sopLabels = { normal: '正常', excluded: '不计入', open: '—', exempt: '' };
 const homeworkRecords = [
   { ...lessons[8], paper: 'ESL 听力练习', size: 10, submissions: '0/1' },
   { ...optionalHomeworkLesson, paper: '高阶笔试课后练习', size: 8, submissions: '0/1' },
@@ -368,7 +343,14 @@ const byId = id => document.getElementById(id);
 const pendingForm = byId('pending-filter');
 const historyForm = byId('history-filter');
 const assignment = byId('assignment');
-const defaultPendingFilters = { status: 'pending', sop: '', className: '', studentName: '', lessonDate: '' };
+const today = formatTime(Date.now()).slice(0, 10);
+const [year, month, day] = today.split('-').map(Number);
+const lastDayOfPriorMonth = new Date(Date.UTC(year, month - 1, 0)).getUTCDate();
+const oneMonthAgo = new Date(Date.UTC(year, month - 2, Math.min(day, lastDayOfPriorMonth)))
+  .toISOString().slice(0, 10);
+const defaultPendingFilters = { status: 'pending', className: '', studentName: '', lessonFrom: oneMonthAgo, lessonTo: today };
+pendingForm.elements.lessonFrom.defaultValue = oneMonthAgo;
+pendingForm.elements.lessonTo.defaultValue = today;
 let pendingFilters = defaultPendingFilters;
 let view = 'home';
 let weekOffset = 0;
@@ -382,8 +364,8 @@ const finishedLessons = lessons.filter(item => item.teacher === teacher && item.
     const externalOnly = hasExternalUpload && assignmentTimes.length === 0;
     const assignedTime = assignmentTimes.length ? Math.min(...assignmentTimes) : hasExternalUpload ? externalTime : null;
     const exemption = exemptionReason(item, assignedTime);
-    const status = lessonStatus(item, assignedTime, exemption, externalOnly);
-    return { item, status, assignedTime, sop: sopStatus(item, exemption, assignmentTimes, hasExternalUpload) };
+    const status = lessonStatus(assignedTime, exemption, externalOnly);
+    return { item, status, assignedTime, lessonDate: formatTime(item.start).slice(0, 10) };
   });
 const pendingCount = finishedLessons.filter(({ status }) => status.filter === 'pending').length;
 byId('home-count').textContent = pendingCount;
@@ -435,37 +417,47 @@ function assignmentName(item) {
 function renderPending() {
   const group = pendingFilters.className.trim().toLowerCase();
   const studentName = pendingFilters.studentName.trim().toLowerCase();
-  const date = pendingFilters.lessonDate;
+  const { lessonFrom, lessonTo } = pendingFilters;
   const selectedStatus = pendingFilters.status;
-  const rows = finishedLessons.filter(({ item, status, sop }) =>
+  const rows = finishedLessons.filter(({ item, status, lessonDate }) =>
     (selectedStatus === 'all' || status.filter === selectedStatus) &&
-    (!pendingFilters.sop || sop === pendingFilters.sop) &&
     item.group.toLowerCase().includes(group) &&
     (!studentName || (item.students || [item.student || '']).some(name => name.toLowerCase().includes(studentName))) &&
-    (!date || formatTime(item.start).slice(0, 10) === date)
+    (!lessonFrom || lessonDate >= lessonFrom) && (!lessonTo || lessonDate <= lessonTo)
   ).sort((first, second) => second.item.end - first.item.end);
-  byId('pending-rows').innerHTML = rows.map(({ item, status, assignedTime, sop }) => `
+  byId('pending-rows').innerHTML = rows.map(({ item, status, assignedTime }) => `
     <tr>
       <td class="left">${item.group}</td><td class="left">${item.name}</td><td>${item.students?.join('、') || item.student || '—'}</td>
       <td class="times">${formatTime(item.start)}</td>
-      <td class="times">${formatTime(deadline(item))}</td>
+      <td class="times">${formatTime(deadline(item))}${status.filter === 'pending' && now > deadline(item) ? '<span class="status-note overdue">已超时</span>' : ''}</td>
       <td class="times">${assignedTime === null ? '—' : formatTime(assignedTime)}</td>
-      <td>${status.label}</td>
-      <td class="${sop === 'excluded' ? 'overdue' : ''}">${sopLabels[sop]}</td>
-      <td class="left">${status.reason}</td>
+      <td>${status.label}${status.note ? `<span class="status-note">${status.note}</span>` : ''}</td>
       <td class="action">${status.filter !== 'assigned'
         ? `<button type="button" class="link" data-assign="${item.id}" aria-label="去布置 ${item.id}">去布置</button>`
         : `<a class="link" href="#homework?assignment=${encodeURIComponent(assignmentName(item))}">查看</a>`}</td>
     </tr>`
-  ).join('') || '<tr><td colspan="10" class="empty">没有符合筛选条件的课节</td></tr>';
+  ).join('') || '<tr><td colspan="8" class="empty">没有符合筛选条件的课节</td></tr>';
   byId('pending-total').textContent = '共 ' + rows.length + ' 节';
 }
+function clearDateRangeError() {
+  pendingForm.elements.lessonTo.setCustomValidity('');
+}
+pendingForm.elements.lessonFrom.addEventListener('input', clearDateRangeError);
+pendingForm.elements.lessonTo.addEventListener('input', clearDateRangeError);
 pendingForm.addEventListener('submit', event => {
   event.preventDefault();
-  pendingFilters = Object.fromEntries(new FormData(pendingForm));
+  const filters = Object.fromEntries(new FormData(pendingForm));
+  if (filters.lessonFrom && filters.lessonTo && filters.lessonFrom > filters.lessonTo) {
+    const endDate = pendingForm.elements.lessonTo;
+    endDate.setCustomValidity('结束日期须等于或晚于开始日期');
+    endDate.reportValidity();
+    return;
+  }
+  pendingFilters = filters;
   renderPending();
 });
 pendingForm.addEventListener('reset', () => {
+  clearDateRangeError();
   pendingFilters = defaultPendingFilters;
   renderPending();
 });
